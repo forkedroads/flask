@@ -46,6 +46,12 @@ jobs:
           curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh | sh
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
+      - name: Configure Tirion OpenRouter credentials
+        env:
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          printf '%s' "$OPENROUTER_API_KEY" | tirion auth set openrouter --json > /dev/null
+
       - name: Run Single Night Shift Tick (Persists checkpoints/ & runs/)
         env:
           AGENT_PROVIDER: tirion

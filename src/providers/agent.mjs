@@ -1,5 +1,5 @@
 import { validateIssueFixResult, validateReviewResult } from "../../contracts/schemas.mjs";
-import { resolveRoleModels, toOmegaModel, toOpenCodeModel } from "../config.mjs";
+import { resolveRoleModels, toOmegaCliModel, toOpenCodeModel } from "../config.mjs";
 import { extractJson } from "../json.mjs";
 import { classifyCliError, LLMError } from "../llm/errors.mjs";
 import { runCommand } from "../process.mjs";
@@ -30,8 +30,9 @@ function normalizeAgentText(stdout, kind) {
   try {
     const envelope = extractJson(text);
     if (typeof envelope === "string") return envelope;
-    if (typeof envelope?.content === "string") return envelope.content;
-    if (typeof envelope?.result === "string") return envelope.result;
+    for (const key of ["final_text", "content", "result", "text", "answer", "message"]) {
+      if (typeof envelope?.[key] === "string") return envelope[key];
+    }
     if (envelope?.result && typeof envelope.result === "object") return JSON.stringify(envelope.result);
     return JSON.stringify(envelope);
   } catch {
@@ -101,7 +102,8 @@ export function buildIssuePrompt(context, { retryFeedback, previousResult } = {}
 function createInvoker({ kind, config, logger, runCommandImpl, workdir, env }) {
   const providerConfig = config.providers[kind];
   if (!providerConfig) throw new Error(`Missing provider config for '${kind}'.`);
-  const toModel = kind === "tirion" ? toOmegaModel : toOpenCodeModel;
+  const toModel = kind === "tirion" ? toOmegaCliModel : toOpenCodeModel;
+  const extraEnv = providerConfig.env || {};
 
   return async function invokeAgent(prompt) {
     const chain = resolveRoleModels(config, "codingAgent");
@@ -114,7 +116,11 @@ function createInvoker({ kind, config, logger, runCommandImpl, workdir, env }) {
       try {
         result = await runCommandImpl(providerConfig.bin, args, {
           cwd: workdir,
-          env: { ...env, OPENROUTER_API_KEY: config.secrets?.openrouterApiKey || env.OPENROUTER_API_KEY || "" },
+          env: {
+            ...env,
+            ...extraEnv,
+            OPENROUTER_API_KEY: config.secrets?.openrouterApiKey || env.OPENROUTER_API_KEY || "",
+          },
           timeoutMs: providerConfig.timeoutMs || 300000,
         });
       } catch (err) {

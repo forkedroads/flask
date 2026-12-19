@@ -30,16 +30,20 @@ export const DEFAULT_CONFIG = {
     tirion: {
       bin: "tirion",
       args: [
+        "--prompt",
+        "{prompt}",
         "--prompt-permission-mode",
         "fail-on-ask",
         "--format",
         "result-json",
         "--timeout",
         "300",
-        "--model",
+        "--build-base-model",
         "{model}",
-        "{prompt}",
       ],
+      env: {
+        TIRION_BUILD_PROVIDER_PROFILE: "openrouter",
+      },
       timeoutMs: 330000,
     },
   },

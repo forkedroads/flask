@@ -747,10 +747,10 @@ test("providers: tirion uses configurable template, result-json envelope, and mo
   const runCommandImpl = fakeRunCommand([
     (bin, args) => {
       if (bin !== "tirion") return null;
-      if (args.includes("openrouter:vendor/one:free")) {
+      if (args.includes("vendor/one:free")) {
         return { code: 1, stdout: "", stderr: "HTTP 429 rate limited" };
       }
-      return { code: 0, stdout: JSON.stringify({ result: JSON.stringify(VALID_REVIEW) }), stderr: "" };
+      return { code: 0, stdout: JSON.stringify({ final_text: JSON.stringify(VALID_REVIEW) }), stderr: "" };
     },
   ]);
   const provider = createTirionProvider({
@@ -762,11 +762,14 @@ test("providers: tirion uses configurable template, result-json envelope, and mo
   assert.equal(result.verdict, "comment");
   assert.equal(runCommandImpl.calls.length, 2);
   const firstArgs = runCommandImpl.calls[0].args;
+  assert.ok(firstArgs.includes("--prompt"));
   assert.ok(firstArgs.includes("--prompt-permission-mode"));
   assert.ok(firstArgs.includes("fail-on-ask"));
   assert.ok(firstArgs.includes("result-json"));
-  assert.ok(firstArgs.includes("openrouter:vendor/one:free"));
+  assert.ok(firstArgs.includes("--build-base-model"));
+  assert.ok(firstArgs.includes("vendor/one:free"));
   assert.ok(firstArgs.some((arg) => arg.includes("untrusted_item")));
+  assert.equal(runCommandImpl.calls[0].options.env.TIRION_BUILD_PROVIDER_PROFILE, "openrouter");
   assert.match(logs[0], /\[FALLBACK\] openrouter:vendor\/one:free -> openrouter:vendor\/two:free/);
 });
 
