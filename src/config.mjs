@@ -24,9 +24,8 @@ export const DEFAULT_CONFIG = {
   providers: {
     opencode: {
       bin: "opencode",
-      args: ["run", "--standalone", "--agent", "{agent}", "--model", "{model}", "{prompt}"],
-      reviewAgent: "nightshift-review",
-      fixAgent: "nightshift-fix",
+      args: ["run", "--standalone", "--auto", "--model", "{model}", "{prompt}"],
+      models: ["opencode/deepseek-v4.1-flash-free", "opencode/big-pickle"],
       timeoutMs: 300000,
     },
     tirion: {
@@ -46,6 +45,7 @@ export const DEFAULT_CONFIG = {
       env: {
         TIRION_BUILD_PROVIDER_PROFILE: "openrouter",
       },
+      models: ["openrouter/recursive/flint-v1.1:free"],
       timeoutMs: 330000,
     },
   },
@@ -188,7 +188,7 @@ function pickList(env, pluralKey, singularKey) {
 }
 
 function buildEnvOverrides(env) {
-  const overrides = { models: { triage: {} }, shift: {}, sonar: {}, video: {}, paths: {}, llm: {} };
+  const overrides = { models: { triage: {} }, providers: {}, shift: {}, sonar: {}, video: {}, paths: {}, llm: {} };
 
   if (env.AGENT_PROVIDER) overrides.provider = env.AGENT_PROVIDER;
   if (env.LLM_BACKEND) overrides.llm.backend = env.LLM_BACKEND;
@@ -202,7 +202,11 @@ function buildEnvOverrides(env) {
   if (fast) overrides.models.triage.fast = fast;
   if (deep) overrides.models.triage.deep = deep;
   if (skeptic) overrides.models.triage.skeptic = skeptic;
-  if (coding) overrides.models.codingAgent = coding;
+  if (coding) {
+    overrides.models.codingAgent = coding;
+    overrides.providers.opencode = { models: coding };
+    overrides.providers.tirion = { models: coding };
+  }
   if (env.FALLBACK_MODEL) overrides.models.fallback = env.FALLBACK_MODEL;
 
   if (env.MAX_FIXES_PER_SHIFT) overrides.shift.maxFixesPerShift = numberFromEnv(env.MAX_FIXES_PER_SHIFT, undefined);
@@ -254,6 +258,12 @@ function validateConfig(config) {
   validateModelList(config.models.fallback ? [config.models.fallback] : [], "models.fallback", { requireOmegaPrefix: true });
   config.models.codingAgent = validateModelList(config.models.codingAgent, "models.codingAgent");
   config.models.fallback = config.models.fallback.trim();
+  for (const providerName of VALID_PROVIDERS) {
+    const providerCfg = config.providers?.[providerName];
+    if (providerCfg?.models !== undefined) {
+      providerCfg.models = validateModelList(providerCfg.models, `providers.${providerName}.models`);
+    }
+  }
 
   if (!Number.isFinite(config.shift.maxFixesPerShift) || config.shift.maxFixesPerShift < 0) {
     throw new Error("Config 'shift.maxFixesPerShift' must be a non-negative number.");

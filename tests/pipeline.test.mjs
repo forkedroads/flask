@@ -735,12 +735,11 @@ test("providers: opencode normalizes model, extracts fenced JSON, and repairs in
   });
   const result = await provider.reviewPullRequest(PR_CONTEXT);
   assert.equal(result.verdict, "comment");
-  assert.equal(result.modelsUsed.codingAgent, "openrouter:recursive/flint-v1.1:free");
+  assert.equal(result.modelsUsed.codingAgent, "opencode/deepseek-v4.1-flash-free");
   assert.equal(runCommandImpl.calls.length, 2);
   assert.ok(runCommandImpl.calls[0].args.includes("--standalone"));
-  assert.ok(runCommandImpl.calls[0].args.includes("--agent"));
-  assert.ok(runCommandImpl.calls[0].args.includes("nightshift-review"));
-  assert.ok(runCommandImpl.calls[0].args.includes("openrouter/recursive/flint-v1.1:free"));
+  assert.ok(runCommandImpl.calls[0].args.includes("--auto"));
+  assert.ok(runCommandImpl.calls[0].args.includes("opencode/deepseek-v4.1-flash-free"));
   assert.ok(warnings.some((msg) => /output invalid/.test(msg)));
 });
 

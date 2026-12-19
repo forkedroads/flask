@@ -18,9 +18,8 @@
   "providers": {
     "opencode": {
       "bin": "opencode",
-      "args": ["run", "--standalone", "--agent", "{agent}", "--model", "{model}", "{prompt}"],
-      "reviewAgent": "nightshift-review",
-      "fixAgent": "nightshift-fix",
+      "args": ["run", "--standalone", "--auto", "--model", "{model}", "{prompt}"],
+      "models": ["opencode/deepseek-v4.1-flash-free", "opencode/big-pickle"],
       "timeoutMs": 300000
     },
     "tirion": {
@@ -40,6 +39,7 @@
       "env": {
         "TIRION_BUILD_PROVIDER_PROFILE": "openrouter"
       },
+      "models": ["openrouter/recursive/flint-v1.1:free"],
       "timeoutMs": 330000
     }
   },
