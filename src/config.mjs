@@ -24,7 +24,9 @@ export const DEFAULT_CONFIG = {
   providers: {
     opencode: {
       bin: "opencode",
-      args: ["run", "--model", "{model}", "{prompt}"],
+      args: ["run", "--standalone", "--agent", "{agent}", "--model", "{model}", "{prompt}"],
+      reviewAgent: "nightshift-review",
+      fixAgent: "nightshift-fix",
       timeoutMs: 300000,
     },
     tirion: {
@@ -116,23 +118,33 @@ export function modelSlug(model) {
   const value = String(model || "").trim();
   if (value.startsWith("openrouter:")) return value.slice("openrouter:".length);
   if (value.startsWith("openrouter/")) return value.slice("openrouter/".length);
-  throw new Error(`Unsupported model id '${model}'. Expected openrouter:<provider>/<model> or openrouter/<provider>/<model>.`);
+  if (value.includes("/") && !value.startsWith("/")) return value;
+  throw new Error(
+    `Unsupported model id '${model}'. Expected openrouter:<provider>/<model>, openrouter/<provider>/<model>, or <provider>/<model>.`,
+  );
 }
 
 export function toOmegaModel(model) {
-  const slug = modelSlug(model);
+  const value = String(model || "").trim();
+  const slug = value.startsWith("openrouter:") ? value.slice("openrouter:".length) : modelSlug(value);
   if (!slug) throw new Error(`Invalid empty model slug for '${model}'.`);
   return `openrouter:${slug}`;
 }
 
 export function toOmegaCliModel(model) {
-  return modelSlug(model);
+  const value = String(model || "").trim();
+  if (value.startsWith("openrouter:")) return value.slice("openrouter:".length);
+  if (value.startsWith("openrouter/")) return value.slice("openrouter/".length);
+  return value;
 }
 
 export function toOpenCodeModel(model) {
-  const slug = modelSlug(model);
-  if (!slug) throw new Error(`Invalid empty model slug for '${model}'.`);
-  return `openrouter/${slug}`;
+  const value = String(model || "").trim();
+  if (value.startsWith("openrouter:")) return `openrouter/${value.slice("openrouter:".length)}`;
+  if (!value.includes("/") || value.startsWith("/")) {
+    throw new Error(`Unsupported OpenCode model id '${model}'. Expected <provider>/<model>.`);
+  }
+  return value;
 }
 
 export function assertSafeTargetRepo(repo) {

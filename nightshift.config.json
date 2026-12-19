@@ -18,7 +18,9 @@
   "providers": {
     "opencode": {
       "bin": "opencode",
-      "args": ["run", "--model", "{model}", "{prompt}"],
+      "args": ["run", "--standalone", "--agent", "{agent}", "--model", "{model}", "{prompt}"],
+      "reviewAgent": "nightshift-review",
+      "fixAgent": "nightshift-fix",
       "timeoutMs": 300000
     },
     "tirion": {

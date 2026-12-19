@@ -19,7 +19,11 @@ export function classifyCliError(output, exitCode, model) {
     const status = Number(statusMatch[1]);
     return new LLMError(`CLI returned HTTP ${status}: ${text.slice(0, 300)}`, { status, retryable: true, model });
   }
-  if (/rate.?limit|too many requests|quota exceeded|model.*not found|no endpoints found|model.*unavailable/i.test(text)) {
+  if (
+    /rate.?limit|too many requests|quota exceeded|free usage limit|usage limit reached|free-limit|model.*not found|no endpoints found|model.*unavailable/i.test(
+      text,
+    )
+  ) {
     return new LLMError(`CLI model unavailable: ${text.slice(0, 300)}`, { status: 429, retryable: true, model });
   }
   return new LLMError(`CLI exited with code ${exitCode}: ${text.slice(0, 300)}`, {

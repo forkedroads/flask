@@ -14,11 +14,17 @@ function truncateText(value, maxChars) {
   return `${text.slice(0, maxChars)}\n... [truncated ${text.length - maxChars} chars]`;
 }
 
-function buildArgs(template, { model, prompt }) {
+function buildArgs(template, { model, prompt, agent = "" }) {
   let promptPlaced = false;
   const args = template.map((arg) => {
     if (arg.includes("{prompt}")) promptPlaced = true;
-    return String(arg).split("{model}").join(model).split("{prompt}").join(prompt);
+    return String(arg)
+      .split("{model}")
+      .join(model)
+      .split("{agent}")
+      .join(agent)
+      .split("{prompt}")
+      .join(prompt);
   });
   if (!promptPlaced) args.push(prompt);
   return args;
@@ -105,13 +111,13 @@ function createInvoker({ kind, config, logger, runCommandImpl, workdir, env }) {
   const toModel = kind === "tirion" ? toOmegaCliModel : toOpenCodeModel;
   const extraEnv = providerConfig.env || {};
 
-  return async function invokeAgent(prompt) {
+  return async function invokeAgent(prompt, agent = "") {
     const chain = resolveRoleModels(config, "codingAgent");
     let lastError = null;
     for (let index = 0; index < chain.length; index += 1) {
       const model = chain[index];
       const cliModel = toModel(model);
-      const args = buildArgs(providerConfig.args, { model: cliModel, prompt });
+      const args = buildArgs(providerConfig.args, { model: cliModel, prompt, agent });
       let result;
       try {
         result = await runCommandImpl(providerConfig.bin, args, {
@@ -150,15 +156,16 @@ export function createCodingProvider({ kind, config, logger, deps = {} }) {
   const env = deps.env || process.env;
   const github = deps.github;
   const invokeAgent = createInvoker({ kind, config, logger, runCommandImpl, workdir, env });
+  const providerConfig = config.providers[kind] || {};
 
-  async function runStructured({ prompt, validate, label }) {
+  async function runStructured({ prompt, validate, label, agent = "" }) {
     let lastError;
     for (let attempt = 0; attempt < 2; attempt += 1) {
       const attemptPrompt =
         attempt === 0
           ? prompt
           : `${prompt}\n\nYour previous response was invalid: ${lastError.message}\nReturn ONLY a corrected JSON object matching the required schema.`;
-      const { stdout, model } = await invokeAgent(attemptPrompt);
+      const { stdout, model } = await invokeAgent(attemptPrompt, agent);
       try {
         const text = normalizeAgentText(stdout, kind);
         const data = extractJson(text);
@@ -185,6 +192,7 @@ export function createCodingProvider({ kind, config, logger, deps = {} }) {
       prompt,
       validate: (data) => validateReviewResult(data),
       label: "ReviewResult",
+      agent: providerConfig.reviewAgent || "",
     });
     const result = { ...value, modelsUsed: { codingAgent: model } };
     validateReviewResult(result);
@@ -226,6 +234,7 @@ export function createCodingProvider({ kind, config, logger, deps = {} }) {
       prompt,
       validate: (data) => validateIssueFixResult(data),
       label: "IssueFixResult",
+      agent: providerConfig.fixAgent || "",
     });
 
     await git(["add", "-A"]);

@@ -257,6 +257,8 @@ test("config: normalizes model ids for Omega and OpenCode", () => {
   assert.equal(toOpenCodeModel("openrouter:recursive/flint-v1.1:free"), "openrouter/recursive/flint-v1.1:free");
   assert.equal(toOpenCodeModel("openrouter/recursive/flint-v1.1:free"), "openrouter/recursive/flint-v1.1:free");
   assert.equal(modelSlug("openrouter:openrouter/free"), "openrouter/free");
+  assert.equal(modelSlug("opencode/flint-v1.1-free"), "opencode/flint-v1.1-free");
+  assert.equal(toOpenCodeModel("opencode/flint-v1.1-free"), "opencode/flint-v1.1-free");
   assert.throws(() => modelSlug("gpt-4o"), /Unsupported model id/);
 });
 
@@ -735,6 +737,9 @@ test("providers: opencode normalizes model, extracts fenced JSON, and repairs in
   assert.equal(result.verdict, "comment");
   assert.equal(result.modelsUsed.codingAgent, "openrouter:recursive/flint-v1.1:free");
   assert.equal(runCommandImpl.calls.length, 2);
+  assert.ok(runCommandImpl.calls[0].args.includes("--standalone"));
+  assert.ok(runCommandImpl.calls[0].args.includes("--agent"));
+  assert.ok(runCommandImpl.calls[0].args.includes("nightshift-review"));
   assert.ok(runCommandImpl.calls[0].args.includes("openrouter/recursive/flint-v1.1:free"));
   assert.ok(warnings.some((msg) => /output invalid/.test(msg)));
 });

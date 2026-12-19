@@ -22,22 +22,35 @@ export function createOmegaBackend({
       try {
         const env = {
           ...process.env,
+          CI: "true",
+          DO_NOT_TRACK: "1",
           OMEGA_NO_UPDATE_CHECK: "1",
         };
         if (config.secrets?.openrouterApiKey) env.OPENROUTER_API_KEY = config.secrets.openrouterApiKey;
-        const result = await runCommandImpl(
-          config.llm.omegaBin,
-          ["chat", "--backend", "openrouter", "--model", slug, "--json"],
-          {
-            input: prompt,
-            cwd: workDir,
-            env,
-            timeoutMs: config.llm.requestTimeoutMs,
-            spawnImpl,
-          },
-        );
+        let result;
+        try {
+          result = await runCommandImpl(
+            config.llm.omegaBin,
+            ["chat", "--backend", "openrouter", "--model", slug, "--json"],
+            {
+              input: prompt,
+              cwd: workDir,
+              env,
+              timeoutMs: config.llm.requestTimeoutMs,
+              spawnImpl,
+            },
+          );
+        } catch (err) {
+          if (err?.code === "ETIMEDOUT" || /\btimed out\b/i.test(err?.message || "")) {
+            throw new LLMError(
+              `Omega timed out after ${config.llm.requestTimeoutMs}ms for model '${model}': ${String(err.stderr || "").trim().slice(0, 300)}`,
+              { status: 408, retryable: true, model, cause: err },
+            );
+          }
+          throw err;
+        }
         if (result.code !== 0) {
-          throw classifyCliError(result.stderr || result.stdout, result.code, model);
+          throw classifyCliError(`${result.stderr || ""}\n${result.stdout || ""}`, result.code, model);
         }
         let receipt;
         try {
