@@ -14,7 +14,8 @@ if [[ -z "$GH_USER" || -z "$PR_NUM" ]]; then
   exit 1
 fi
 
-if [[ "${GH_USER,,}" == "pallets" ]]; then
+GH_USER_LC="$(printf '%s' "${GH_USER}" | tr '[:upper:]' '[:lower:]')"
+if [[ "${GH_USER_LC}" == "pallets" ]]; then
   echo "SAFETY ABORT: Never run this against upstream 'pallets'. Pass your own GitHub username."
   exit 1
 fi
