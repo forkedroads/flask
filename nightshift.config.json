@@ -1,0 +1,74 @@
+{
+  "provider": "opencode",
+  "llm": {
+    "backend": "omega",
+    "omegaBin": "omega",
+    "openrouterBaseUrl": "https://openrouter.ai/api/v1",
+    "requestTimeoutMs": 120000
+  },
+  "models": {
+    "triage": {
+      "fast": ["openrouter:nvidia/nemotron-3.5-super-vl:free"],
+      "deep": ["openrouter:recursive/flint-v1.1:free"],
+      "skeptic": ["openrouter:nvidia/nemotron-3-ultra-550b-a55b:free"]
+    },
+    "codingAgent": ["openrouter/recursive/flint-v1.1:free"],
+    "fallback": "openrouter:openrouter/free"
+  },
+  "providers": {
+    "opencode": {
+      "bin": "opencode",
+      "args": ["run", "--model", "{model}", "{prompt}"],
+      "timeoutMs": 300000
+    },
+    "tirion": {
+      "bin": "tirion",
+      "args": [
+        "--prompt-permission-mode",
+        "fail-on-ask",
+        "--format",
+        "result-json",
+        "--timeout",
+        "300",
+        "--model",
+        "{model}",
+        "{prompt}"
+      ],
+      "timeoutMs": 330000
+    }
+  },
+  "shift": {
+    "intervalMinutes": 45,
+    "durationHours": 6,
+    "maxFixesPerShift": 2,
+    "scanLabels": ["explain"],
+    "itemsPerTick": 1
+  },
+  "sonar": {
+    "host": "https://sonarcloud.io",
+    "pollIntervalMs": 10000,
+    "pollTimeoutMs": 180000,
+    "required": false
+  },
+  "video": {
+    "command": ["npx", "hyperframes"],
+    "targetMinSec": 30,
+    "targetMaxSec": 45,
+    "keepTemp": false
+  },
+  "limits": {
+    "maxDiffChars": 60000,
+    "maxIssueBodyChars": 20000,
+    "maxFiles": 100,
+    "maxFilePatchChars": 4000,
+    "maxComments": 10,
+    "maxCommentChars": 2000,
+    "pytestCommand": ["pytest", "-q"],
+    "pytestTimeoutMs": 300000
+  },
+  "paths": {
+    "checkpoints": "checkpoints",
+    "runs": "runs",
+    "reports": "reports"
+  }
+}

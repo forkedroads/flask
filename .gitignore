@@ -6,3 +6,7 @@ dist/
 htmlcov/
 .tox/
 docs/_build/
+
+node_modules/
+.omega/
+.env
