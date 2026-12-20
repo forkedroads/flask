@@ -85,7 +85,8 @@ export function createOmegaBackend({
             ? receipt
             : (receipt.content ?? receipt.result ?? receipt.text ?? receipt.message);
         if (typeof content !== "string" || !content.trim()) {
-          throw new LLMError("Omega returned empty content.", { model });
+          const receiptError = typeof receipt?.error === "string" ? receipt.error : "Omega returned empty content.";
+          throw classifyCliError(receiptError, 1, model);
         }
         return content;
       } finally {

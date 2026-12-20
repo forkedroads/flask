@@ -20,7 +20,7 @@ export function classifyCliError(output, exitCode, model) {
     return new LLMError(`CLI returned HTTP ${status}: ${text.slice(0, 500)}`, { status, retryable: true, model });
   }
   if (
-    /rate.?limit|too many requests|quota exceeded|free usage limit|usage limit reached|free-limit|model.*not found|no endpoints found|model.*unavailable|temporarily|overloaded|unavailable|provider returned error|timed? ?out|ECONNRESET|ETIMEDOUT/i.test(
+    /rate.?limit|too many requests|quota exceeded|free usage limit|usage limit reached|free-limit|model.*not found|no endpoints found|model.*unavailable|temporarily|overloaded|unavailable|provider returned error|timed? ?out|ECONNRESET|ETIMEDOUT|no user-visible content|returned no.*content|empty content|provider ended|model provider/i.test(
       text,
     )
   ) {

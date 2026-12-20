@@ -14,12 +14,23 @@ export const DEFAULT_CONFIG = {
   },
   models: {
     triage: {
-      fast: ["openrouter:nvidia/nemotron-3.5-lightning:free"],
-      deep: ["openrouter:nvidia/nemotron-3.5-lightning:free", "openrouter:recursive/flint-v1.1:free"],
-      skeptic: ["openrouter:nvidia/nemotron-3.5-lightning:free", "openrouter:recursive/flint-v1.1:free"],
+      fast: [
+        "openrouter:nvidia/nemotron-3.5-lightning:free",
+        "openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      ],
+      deep: [
+        "openrouter:nvidia/nemotron-3.5-lightning:free",
+        "openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        "openrouter:recursive/flint-v1.1:free",
+      ],
+      skeptic: [
+        "openrouter:nvidia/nemotron-3.5-lightning:free",
+        "openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+        "openrouter:recursive/flint-v1.1:free",
+      ],
     },
     codingAgent: ["openrouter/recursive/flint-v1.1:free"],
-    fallback: "openrouter:liquid/lfm-3-1.7b:free",
+    fallback: "openrouter:nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
   },
   providers: {
     opencode: {
