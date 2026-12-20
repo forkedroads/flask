@@ -1,0 +1,77 @@
+{
+  "runId": "nightshift-issue-2-shift-2026-12-20T01",
+  "type": "issue",
+  "number": 2,
+  "status": "completed",
+  "steps": {
+    "collect": {
+      "status": "done",
+      "output": {
+        "type": "issue",
+        "number": 2,
+        "title": "[Demo Replay #6146] Add Cloudflare to Flask Hosting Platforms docs?",
+        "body": "Mirrored from `pallets/flask#6146` on personal fork `forkedroads/flask` for automated issue triage, Draft PR, and HyperFrames video overview demo.\n\n---\n\nCloudflare workers supports deploying Flask applications. We have the following short guide for deploying Flask workers:\nhttps://developers.cloudflare.com/workers/languages/python/packages/flask/\n\nCould we add a link to this page to the \"Hosting Platforms\" section of the docs?",
+        "labels": [
+          "explain"
+        ],
+        "author": "forkedroads",
+        "htmlUrl": "https://github.com/forkedroads/flask/issues/2",
+        "comments": [
+          {
+            "author": "forkedroads",
+            "body": "/explain-video"
+          },
+          {
+            "author": "forkedroads",
+            "body": "/explain-video"
+          },
+          {
+            "author": "github-actions[bot]",
+            "body": "<!-- nightshift:issue-fix -->\n## 🤖 NightShift Issue Analysis\n\n**Issue #2:** [Demo Replay #6146] Add Cloudflare to Flask Hosting Platforms docs?\n\n### Triage decision: `escalate_human`\n\n- **Confidence:** 82%\n- **Risk:** med\n\n**Evidence:**\n- Issue asks to add Cloudflare Workers Flask deployment guide link to Hosting Platforms docs\n- Labels include 'explain', indicating documentation intent\n- Comments contain repeated '/explain-video' suggesting the author's primary intent may be a video overview\n- Issue mirrored from a personal fork with automated triage tags and a draft PR\n- NightShift analysis flagged risk as med due to link rot, lack of maintainer review, and precedent concerns\n\n**Rationale:** While the core request appears to be a straightforward documentation enhancement, the surrounding context—personal fork, automated triage, and video‑related comments—creates ambiguity about the author's true intent and whether the change should be merged without maintainer review. A human must decide whether to accept the link, request a proper PR process, or reject based on policy and the risk of link rot.\n\nNo code changes were attempted for this item; a human maintainer should review it.\n\n\n### 🎬 Video Overview\n\n[▶ Watch the video overview](https://github.com/forkedroads/flask/releases/download/video-previews/issue-2-fix-overview.mp4)\n\n_Total Cost: $0.00_\n"
+          }
+        ],
+        "treeSummary": "dir  .devcontainer\nfile .devcontainer/devcontainer.json\nfile .devcontainer/on-create-command.sh\nfile .editorconfig\nfile .env.example\ndir  .github\ndir  .github/ISSUE_TEMPLATE\nfile .github/ISSUE_TEMPLATE/bug-report.md\nfile .github/ISSUE_TEMPLATE/config.yml\nfile .github/ISSUE_TEMPLATE/feature-request.md\nfile .github/pull_request_template.md\ndir  .github/workflows\nfile .github/workflows/issue-fix-video.yml\nfile .github/workflows/night-shift-cron.yml\nfile .github/workflows/pr-review-video.yml\nfile .gitignore\nfile .pre-commit-config.yaml\nfile .readthedocs.yaml\nfile CHANGES.rst\nfile LICENSE.txt\nfile README.md\ndir  checkpoints\nfile checkpoints/.gitkeep\nfile checkpoints/night-shift-state.json\nfile config.mjs\ndir  contracts\nfile contracts/schemas.mjs\ndir  docs\nfile docs/Makefile\ndir  docs/_static\nfile docs/_static/debugger.png\nfile docs/_static/flask-icon.svg\nfile docs/_static/flask-logo.svg\nfile docs/_static/flask-name.svg\nfile docs/_static/pycharm-run-config.png\nfile docs/api.rst\nfile docs/appcontext.rst\nfile docs/async-await.rst\nfile docs/blueprints.rst\nfile docs/changes.rst\nfile docs/cli.rst\nfile docs/conf.py\nfile docs/config.rst\nfile docs/contributing.rst\nfile docs/debugging.rst\ndir  docs/deploying\nfile docs/deploying/apache-httpd.rst\nfile docs/deploying/asgi.rst\nfile docs/deploying/eventlet.rst\nfile docs/deploying/gevent.rst\nfile docs/deploying/gunicorn.rst\nfile docs/deploying/index.rst\nfile docs/deploying/mod_wsgi.rst\nfile docs/deploying/nginx.rst\nfile docs/deploying/proxy_fix.rst\nfile docs/deploying/uwsgi.rst\nfile docs/deploying/waitress.rst\nfile docs/design.rst\nfile docs/errorhandling.rst\nfile docs/extensiondev.rst\nfile docs/extensions.rst\nfile docs/gevent.rst\nfile docs/index.rst\nfile docs/installation.rst\nfile docs/license.rst\nfile docs/lifecycle.rst\nfile docs/logging.rst\nfile docs/make.bat\ndir  docs/patterns\nfile docs/patterns/appdispatch.rst\nfile docs/patterns/appfactories.rst\nfile docs/patterns/caching.rst\nfile docs/patterns/celery.rst\nfile docs/patterns/deferredcallbacks.rst\nfile docs/patterns/favicon.rst\nfile docs/patterns/fileuploads.rst\nfile docs/patterns/flashing.rst\nfile docs/patterns/index.rst\nfile docs/patterns/javascript.rst\nfile docs/patterns/jquery.rst\nfile docs/patterns/lazyloading.rst\nfile docs/patterns/methodoverrides.rst\nfile docs/patterns/mongoengine.rst\nfile docs/patterns/packages.rst\nfile docs/patterns/requestchecksum.rst\nfile docs/patterns/singlepageapplications.rst\nfile docs/patterns/sqlalchemy.rst\nfile docs/patterns/sqlite3.rst\nfile docs/patterns/streaming.rst\nfile docs/patterns/subclassing.rst\nfile docs/patterns/templateinheritance.rst\nfile docs/patterns/urlprocessors.rst\nfile docs/patterns/viewdecorators.rst\nfile docs/patterns/wtforms.rst\nfile docs/quickstart.rst\nfile docs/reqcontext.rst\nfile docs/server.rst\nfile docs/shell.rst\nfile docs/signals.rst\nfile docs/templating.rst\n... [230 more entries]"
+      }
+    },
+    "triage": {
+      "status": "done",
+      "output": {
+        "decision": "escalate_human",
+        "confidence": 0.82,
+        "evidence": [
+          "Issue asks to add Cloudflare Workers Flask deployment guide link to Hosting Platforms docs",
+          "Labels include 'explain', indicating documentation intent",
+          "Comments contain repeated '/explain-video' suggesting video overview intent",
+          "Issue mirrored from personal fork with automated triage tags and draft PR",
+          "NightShift analysis flagged risk as med due to link rot, lack of maintainer review, and precedent concerns"
+        ],
+        "rationale": "While the core request appears to be a straightforward documentation enhancement, the surrounding context—personal fork, automated triage, and video‑related comments—creates ambiguity about the author's true intent and whether the change should be merged without maintainer review. A human must decide whether to accept the link, request a proper PR process, or reject based on policy and the risk of link rot.",
+        "risk": "med",
+        "proceed": false,
+        "modelsUsed": {
+          "fast": "openrouter:nvidia/nemotron-3.5-lightning:free"
+        }
+      }
+    },
+    "agent": {
+      "status": "skipped",
+      "reason": "triage:escalate_human"
+    },
+    "gate": {
+      "status": "skipped",
+      "reason": "triage:escalate_human"
+    },
+    "publish": {
+      "status": "done",
+      "output": {
+        "videoPath": "/home/runner/work/flask/flask/reports/issue-fix-overview.mp4",
+        "videoAssetName": "issue-2-fix-overview.mp4",
+        "videoUrl": "https://github.com/forkedroads/flask/releases/download/video-previews/issue-2-fix-overview.mp4",
+        "commentId": 7878367036,
+        "commentUrl": "https://github.com/forkedroads/flask/issues/2#issuecomment-7878367036"
+      }
+    }
+  },
+  "startedAt": "2026-12-20T07:05:19.544Z",
+  "updatedAt": "2026-12-20T07:06:10.642Z"
+}
