@@ -244,18 +244,8 @@ export function createCodingProvider({ kind, config, logger, deps = {} }) {
       agent: providerConfig.fixAgent || "",
     });
 
-    await git([
-      "add",
-      "-A",
-      "--",
-      ".",
-      ":(exclude)checkpoints",
-      ":(exclude)runs",
-      ":(exclude)reports",
-      ":(exclude)nightshift_response.json",
-      ":(exclude,glob)*temp*.txt",
-      ":(exclude,glob)**/*temp*.txt",
-    ]);
+    await git(["add", "-u"]);
+    await git(["add", "-A", "--", "src", "tests"], { allowFail: true });
     const staged = await git(["diff", "--cached"], { allowFail: true });
     const stagedDiff = staged.stdout || "";
     const hasChanges = stagedDiff.trim().length > 0;
