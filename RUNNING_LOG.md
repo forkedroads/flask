@@ -1,0 +1,94 @@
+# NightShift Unified — Running Log
+
+> Purpose: a chronological record of major decisions, changes, fixes, and verified demo milestones.
+> **Convention:** append new entries at the top under **Log** with the date, what changed, files touched, and how it was verified. Keep the **Current Status** section updated to reflect the latest state.
+
+---
+
+## Current Status (as of 2026-12-20)
+
+- **Codebase:** `/Users/forkedroads/development/workspace/nightagent` (source of truth)
+- **Fork clone:** `/Users/forkedroads/development/workspace/flask` (`origin` = `forkedroads/flask`, `upstream` = `pallets/flask`, read-only)
+- **Fork:** https://github.com/forkedroads/flask
+- **Tests:** `npm test` → 26/26 passing
+- **Triage backend in workflows:** `LLM_BACKEND=openrouter` (direct HTTP); Omega CLI backend remains default in config and available behind `src/llm/` seam
+- **Coding agent in workflows:** OpenCode v2 (`@opencode/cli`) with OpenRouter free models; Tirion configured for Night Shift mode
+- **Verified demo flows:**
+  - PR review + video: PR #1 green checks (`pr-review-video` pass, SonarCloud pass, merge state CLEAN) — https://github.com/forkedroads/flask/pull/1
+  - Issue escalation/refusal: issues #2 and #3 — honest triage comment + video, no Draft PR
+  - Issue auto-fix → Draft PR: issue #4 → Draft PR #5 (clean diff: `src/flask/config.py` + `tests/test_config.py`), tests passed, Sonar gate OK
+  - Crash-recovery drill: `PAUSE_FOR_DRILL=1` pause after Step 2 + `resume drill` skips collect/triage
+  - Night Shift tick + morning report: local tick generated `reports/morning-report.md` + `reports/morning-briefing.mp4`
+- **Release assets:** `video-previews` tag on fork contains `pr-1-review.mp4`, `issue-2-fix-overview.mp4`, `issue-3-fix-overview.mp4`, `issue-4-fix-overview.mp4`
+- **Known caveats:**
+  - Fork's Night Shift cron runs every 45 min and commits `checkpoints/ runs/ reports/` to fork `main` (pull/rebase before pushing; disable during clean demo prep if desired)
+  - Night Shift with Tirion auto-fix has not been exercised through a full live issue auto-fix (CLI invocation/result parsing verified)
+  - SonarQube `main` project status API previously returned `NONE` while PR gate status returns `OK`/`ERROR` correctly; gatekeeper treats `NONE` as `skipped_no_analysis`
+  - OpenRouter free daily quota can be exhausted by retries; workflows now use lean/direct requests with working fallback chains
+
+---
+
+## Log
+
+### 2026-12-20 — Running log created; demo state consolidated
+- Created `RUNNING_LOG.md` to track all major changes going forward.
+- Documented current status, demo evidence links, and caveats.
+
+### 2026-12-20 — PR #1 stale failure check fixed
+- Root cause: PR #1 showed a red `pr-review-video` check from the initial failed run (Omega timeout before fixes). Later successful `/review-video` runs were `issue_comment` events on `main`, which did not replace the check on the PR head commit.
+- Fix: pushed empty commit `02b59c12` to `demo-pr-5918` to trigger a fresh `pull_request` synchronize run on fixed `main`.
+- Verified: run `50570805626` succeeded; PR #1 has `pr-review-video` pass, `SonarCloud Code Analysis` pass, `mergeStateStatus: CLEAN`.
+
+### 2026-12-20 — Issue auto-fix path hardened and verified
+- Triage: balanced Skeptic prompt so clear low-risk fixes can be approved; PR screener prefers `proceed` for legitimate read-only reviews; issue prompt requests a focused regression test and forbids scratch files.
+- Fix commits: stage only tracked changes (`git add -u`) + new files under `src/` and `tests/`; unstage `runs/`, `checkpoints/`, `reports/`; exclude temp/response scratch files.
+- Pytest: run only changed/added test files when present (`tests/**/*.py`), falling back to configured full command.
+- Gate: log exact failure output when triggering retry; verified retry path and honest `aborted_gate_failed` state.
+- Fork setting: enabled “Allow GitHub Actions to create and approve pull requests” (`default_workflow_permissions: write`, `can_approve_pull_request_reviews: true`).
+- Verified: issue #4 → Draft PR #5 (`nightshift/issue-4`) clean 2-file diff, tests passed, Sonar gate passed (OK), comment upserted, video uploaded (`issue-4-fix-overview.mp4`).
+
+### 2026-12-20 — Issue escalation + Night Shift + crash drill verified
+- Issue escalation: mirrored issue #2 (Cloudflare docs link) and #3 (docstring clarification) both escalated to `escalate_human` by Advocate/Skeptic; comments + videos posted; no Draft PR.
+- Crash drill: `PAUSE_FOR_DRILL=1 LLM_BACKEND=openrouter node --env-file=.env src/shift.mjs run-once --type pr --number 1 --run-id drill` paused with `paused_after_triage`; `resume drill` logged `[SKIP] collect`, `[SKIP] triage`, completed Steps 3–5 locally with HyperFrames render and comment update.
+- Night Shift: local `night-shift --tick` with `GENERATE_REPORT=true` scanned labeled issues, processed #2, wrote `reports/morning-report.md` + `reports/morning-briefing.mp4` (`Total Cost: $0.00`). Scheduled cron tick also persisted state/log to fork `main`.
+
+### 2026-12-20 — Workflow reliability fixes and PR review green
+- Workflows install OpenCode v2 CLI `@opencode/cli` instead of v1 `opencode-ai`.
+- OpenCode args updated: `--standalone --auto` (env key reaches standalone server; no permission hangs).
+- Workflows set `LLM_BACKEND=openrouter`; Omega chat wrapper was slow/flaky with free models on long prompts, direct HTTP with `response_format: json_object` proved reliable.
+- Triage model chains updated to responsive free models: `nvidia/nemotron-3.5-lightning:free`, `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`, `recursive/flint-v1.1:free`; fallback updated accordingly.
+- Omega backend: lean one-shot flags (`--lean --max-turns 1 --max-retries 0 ...`), prompt passed as positional arg, stdout+stderr error classification, timeout retryable, empty-content handling.
+- Verified: PR #1 review run `50564636446` succeeded (comment + `pr-1-review.mp4` 39 s, gate passed OK); later fresh run `50570805626` turned the PR check green.
+
+### 2026-12-19 — Prerequisites completed
+- GitHub: forked `pallets/flask` → `forkedroads/flask`; enabled Issues/Actions; removed upstream workflows; pushed NightShift code/workflows.
+- OpenRouter: key created (stored gitignored in `keys/openrouter`), free-endpoint training toggle enabled, secret `OPENROUTER_API_KEY` set on fork.
+- SonarQube Cloud: org `forkedroads`, project `forkedroads_flask`, Automatic Analysis enabled, default Sonar way gate, token stored in `keys/sonar`; secrets `SONAR_TOKEN`, `SONAR_ORG`, `SONAR_PROJECT_KEY` set.
+- Local tooling: installed FFmpeg/FFprobe 9.1, Omega CLI 1.7.0, Tirion 0.5.0.983 (OpenRouter auth configured), OpenCode v2.6.4; HyperFrames pinned `0.10.52`; real local render smoke test passed (33 s MP4, lint/check/render exit 0).
+- Local config: created gitignored `.env` in `nightagent/` and fork clone; verified `loadConfig()` resolves values and model hierarchies.
+- Tirion real-CLI corrections: flags `--prompt`, `--build-base-model`, env `TIRION_BUILD_PROVIDER_PROFILE=openrouter`; result JSON field `final_text`; night-shift workflow adds `tirion auth set openrouter`.
+
+### 2026-12-19 — Full pipeline implemented from starter kit
+- Built `src/` modules for all 5 steps: `config.mjs`, `logger.mjs`, `checkpoint.mjs`, `context.mjs`, `triage.mjs`, `llm/` (Omega + OpenRouter backends), `providers/` (OpenCode + Tirion), `gatekeeper.mjs`, `video/hyperframes.mjs`, `publishers/github.mjs`, `reporter.mjs`, `shift.mjs`, plus `github.mjs`, `json.mjs`, `process.mjs`.
+- Added `package.json` (Node >=22.19, `hyperframes@0.10.52` pinned, `node:test`), `package-lock.json`, `nightshift.config.json`, `.env.example` update, `.gitignore`.
+- Added `tests/pipeline.test.mjs` (26 tests: config, schemas, checkpointing, JSON extraction, LLM fallback, triage routing, gatekeeper, video normalization/render loop, publishers, providers, pipeline drill/resume, night shift budget/report).
+- Added `docs/nightshift-e2e.html` end-to-end flow + prerequisites guide.
+- Fixed `scripts/mirror_pr.sh` for macOS bash 3.2 (`${var,,}` replacement).
+- Updated all 3 workflows: Omega install, removed hardcoded model env (config file is source of truth), `@opencode/cli` install, `LLM_BACKEND=openrouter`, Tirion auth step.
+
+### 2026-12-19 — Design decisions locked (open questions 1–9)
+- Config in `nightshift.config.json` + env overrides; per-role model hierarchies; provider and triage backend independent.
+- Pluggable LLM seam (`createLLM`/`completeJSON`); Omega default backend, direct OpenRouter HTTP alternative, easy removal of Omega path.
+- Storyboard validator unchanged (2–6 scenes); prompts request 4 scenes; video normalizes total duration into 30–45 s; safe template fallback.
+- Adapter orchestrates branch/diff/pytest/commit/push/Draft PR; agents edit/analyze only; strict JSON validation + 1 repair retry; configurable Tirion args template.
+- Sonar gate: PR review informational; issue fix enforcing with 1 retry then `aborted_gate_failed`; missing analysis → `skipped_no_analysis` unless `sonar.required`.
+- Night Shift: 1 labeled issue per tick, fixes-only `MAX_FIXES_PER_SHIFT` budget, persistent `night-shift-state.json`, morning report `.md` + `.mp4`.
+- Publishing: unique release asset names on rolling `video-previews` release; marked bot comments upserted in place; local `reports/pr-review.mp4` / `reports/issue-fix-overview.mp4`.
+
+---
+
+## How to update this log
+When making a major change (code, config, workflow, infrastructure, or demo state):
+1. Add a dated bullet section at the top of **Log**.
+2. Include: what changed, why, files/links, verification result.
+3. Update **Current Status** if the overall state changed.

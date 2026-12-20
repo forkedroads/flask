@@ -53,6 +53,8 @@ function makeConfig(extraEnv = {}, dir = tmpDir()) {
       CHECKPOINT_DIR: path.join(dir, "checkpoints"),
       RUNS_DIR: path.join(dir, "runs"),
       REPORTS_DIR: path.join(dir, "reports"),
+      ACTIVITY_DIR: path.join(dir, "activity"),
+      ACTIVITY_SYNC_REMOTE: "false",
       ...extraEnv,
     },
   });
@@ -1133,9 +1135,9 @@ test("night shift: 1 item per tick, fixes-only budget, state persists and report
   assert.equal(tick3.processedItem.status, "skipped_budget");
   assert.equal(tick3.state.fixesUsed, 2);
   assert.equal(tick3.state.processed.length, 3);
-  assert.ok(fs.existsSync(path.join(config.paths.reports, "morning-report.md")));
-  assert.ok(fs.existsSync(path.join(config.paths.reports, "morning-briefing.mp4")));
-  const report = fs.readFileSync(path.join(config.paths.reports, "morning-report.md"), "utf8");
+  assert.ok(fs.existsSync(path.join(config.paths.reports, "morning-report-2026-12-19.md")));
+  assert.ok(fs.existsSync(path.join(config.paths.reports, "morning-briefing-2026-12-19.mp4")));
+  const report = fs.readFileSync(path.join(config.paths.reports, "morning-report-2026-12-19.md"), "utf8");
   assert.match(report, /Total Cost: \$0\.00/);
   assert.match(report, /skipped_budget/);
 
@@ -1158,6 +1160,7 @@ test("reporter: generateMorningReport writes markdown and video", async () => {
   const result = await generateMorningReport({
     config,
     logger: { info() {}, warn() {} },
+    date: "2026-12-20",
     state: {
       shiftId: "shift-x",
       startedAt: "2026-12-19T00:00:00.000Z",
@@ -1171,6 +1174,8 @@ test("reporter: generateMorningReport writes markdown and video", async () => {
       return { outputPath };
     },
   });
+  assert.ok(result.reportPath.endsWith("morning-report-2026-12-20.md"));
+  assert.ok(result.videoPath.endsWith("morning-briefing-2026-12-20.mp4"));
   assert.ok(fs.existsSync(result.reportPath));
   assert.ok(fs.existsSync(result.videoPath));
   assert.match(fs.readFileSync(result.reportPath, "utf8"), /Night Shift Morning Report/);

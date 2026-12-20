@@ -1,0 +1,15 @@
+{
+  "generatedAt": "2026-12-20T17:17:27.048Z",
+  "days": [
+    {
+      "date": "2026-12-20",
+      "count": 5,
+      "counts": {
+        "pr-review": 1,
+        "night-shift": 1,
+        "issue-fix": 1,
+        "issue-escalation": 2
+      }
+    }
+  ]
+}

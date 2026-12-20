@@ -7,8 +7,14 @@ import { createGatekeeper } from "./gatekeeper.mjs";
 import { createGitHubClient } from "./github.mjs";
 import { createLLM } from "./llm/index.mjs";
 import { createLogger } from "./logger.mjs";
+import {
+  buildNightShiftActivityEntry,
+  buildPipelineActivityEntry,
+  recordActivity,
+  utcDateKey,
+} from "./activity.mjs";
 import { createProvider } from "./providers/index.mjs";
-import { publishPipelineResult } from "./publishers/github.mjs";
+import { publishPipelineResult, uploadVideo } from "./publishers/github.mjs";
 import { generateMorningReport } from "./reporter.mjs";
 import { runTriage } from "./triage.mjs";
 import { renderVideo } from "./video/hyperframes.mjs";
@@ -34,9 +40,51 @@ function createDefaultDeps({ config, logger, env = process.env, cwd = process.cw
     collectContext,
     runTriage,
     publishPipelineResult,
+    recordActivity,
     renderVideoImpl: renderVideo,
     fsImpl: undefined,
   };
+}
+
+async function generateReportAndRecord({ config, logger, state, deps, dateKey, now }) {
+  const report = await generateMorningReport({
+    config,
+    logger,
+    state,
+    date: dateKey,
+    renderVideoImpl: deps.renderVideoImpl,
+    fsImpl: deps.fsImpl,
+  });
+  let uploaded = null;
+  try {
+    uploaded = await uploadVideo({
+      config,
+      github: deps.github,
+      logger,
+      filePath: report.videoPath,
+      assetName: `morning-briefing-${dateKey}.mp4`,
+      fsImpl: deps.fsImpl,
+    });
+  } catch (err) {
+    logger.warn(`Morning briefing upload failed: ${err.message}`);
+  }
+  try {
+    const entry = buildNightShiftActivityEntry({
+      repo: config.targetRepo,
+      date: dateKey,
+      shiftId: state.shiftId,
+      state,
+      reportPath: report.reportPath,
+      videoAssetName: uploaded?.assetName,
+      videoPath: report.videoPath,
+      videoUrl: uploaded?.url,
+      timestamp: now().toISOString(),
+    });
+    await deps.recordActivity({ config, logger, entry });
+  } catch (err) {
+    logger.warn(`Night shift activity recording failed: ${err.message}`);
+  }
+  return { ...report, uploaded };
 }
 
 async function runGateStep({ logger, state, context, result, gatekeeper, provider }) {
@@ -209,6 +257,7 @@ export async function runPipeline({
     }
   }
 
+  let publishExecuted = false;
   if (!isStepDone(state, "publish")) {
     logger.info("Step 5: rendering HyperFrames video and publishing comment...");
     const publish = await fullDeps.publishPipelineResult({
@@ -226,9 +275,30 @@ export async function runPipeline({
       fsImpl: fullDeps.fsImpl,
     });
     state = save(markStep({ ...state, status: finalStatus }, "publish", "done", { output: publish }));
+    publishExecuted = true;
   } else {
     logger.info("[SKIP] publish");
     if (state.status !== finalStatus) state = save({ ...state, status: finalStatus });
+  }
+
+  if (publishExecuted) {
+    try {
+      const entry = buildPipelineActivityEntry({
+        repo: config.targetRepo,
+        type: itemType,
+        number: itemNumber,
+        context,
+        triage,
+        result,
+        gate,
+        pipelineStatus: finalStatus,
+        publish: state.steps.publish.output,
+        timestamp: now().toISOString(),
+      });
+      await fullDeps.recordActivity({ config, logger, entry });
+    } catch (err) {
+      logger.warn(`Activity recording failed: ${err.message}`);
+    }
   }
 
   logger.info(`Run '${runId}' finished with status '${finalStatus}'.`);
@@ -246,6 +316,7 @@ export async function runNightShiftTick({
   const fullDeps = { ...createDefaultDeps({ config, logger }), ...deps };
   const shiftDurationMs = config.shift.durationHours * 3600 * 1000;
   const current = now();
+  const dateKey = utcDateKey(current);
   let state = loadCheckpoint(SHIFT_STATE_RUN_ID, { dir: checkpointDir });
   if (!state || current.getTime() - new Date(state.startedAt).getTime() >= shiftDurationMs) {
     state = {
@@ -272,12 +343,13 @@ export async function runNightShiftTick({
   if (candidates.length === 0) {
     logger.info("Night shift scan found no unprocessed labeled issues.");
     if (config.generateReport) {
-      await generateMorningReport({
+      await generateReportAndRecord({
         config,
         logger,
         state,
-        renderVideoImpl: fullDeps.renderVideoImpl,
-        fsImpl: fullDeps.fsImpl,
+        deps: fullDeps,
+        dateKey,
+        now,
       });
     }
     return { state, processedItem: null };
@@ -332,12 +404,13 @@ export async function runNightShiftTick({
 
   if (config.generateReport) {
     try {
-      await generateMorningReport({
+      await generateReportAndRecord({
         config,
         logger,
         state,
-        renderVideoImpl: fullDeps.renderVideoImpl,
-        fsImpl: fullDeps.fsImpl,
+        deps: fullDeps,
+        dateKey,
+        now,
       });
     } catch (err) {
       logger.error(`Morning report generation failed: ${err.message}`);
@@ -347,9 +420,10 @@ export async function runNightShiftTick({
 }
 
 export async function runNightShiftLoop({ config, logger, deps = {}, now = () => new Date(), sleep = defaultSleep }) {
+  const fullDeps = { ...createDefaultDeps({ config, logger }), ...deps };
   const endTime = now().getTime() + config.shift.durationHours * 3600 * 1000;
   while (now().getTime() < endTime) {
-    await runNightShiftTick({ config: { ...config, generateReport: false }, logger, deps, now });
+    await runNightShiftTick({ config: { ...config, generateReport: false }, logger, deps: fullDeps, now });
     if (now().getTime() >= endTime) break;
     logger.info(`Sleeping ${config.shift.intervalMinutes} minutes until next tick.`);
     await sleep(config.shift.intervalMinutes * 60000);
@@ -358,12 +432,13 @@ export async function runNightShiftLoop({ config, logger, deps = {}, now = () =>
     processed: [],
     fixesUsed: 0,
   };
-  return generateMorningReport({
+  return generateReportAndRecord({
     config,
     logger,
     state,
-    renderVideoImpl: deps.renderVideoImpl,
-    fsImpl: deps.fsImpl,
+    deps: fullDeps,
+    dateKey: utcDateKey(now()),
+    now,
   });
 }
 

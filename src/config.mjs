@@ -94,6 +94,9 @@ export const DEFAULT_CONFIG = {
     runs: "runs",
     reports: "reports",
   },
+  activity: {
+    dir: "activity",
+  },
 };
 
 function isPlainObject(value) {
@@ -310,6 +313,10 @@ export function loadConfig({ env = process.env, cwd = process.cwd() } = {}) {
   config.sonar.token = config.secrets.sonarToken;
   config.generateReport = boolFromEnv(env.GENERATE_REPORT, false);
   config.drillPause = env.PAUSE_FOR_DRILL === "1";
+  config.activity = {
+    dir: env.ACTIVITY_DIR || config.activity?.dir || "activity",
+    syncRemote: boolFromEnv(env.ACTIVITY_SYNC_REMOTE, env.GITHUB_ACTIONS === "true"),
+  };
   config.githubApiUrl = env.GITHUB_API_URL || "https://api.github.com";
   config.githubUploadsUrl = env.GITHUB_UPLOADS_URL || "https://uploads.github.com";
   return config;

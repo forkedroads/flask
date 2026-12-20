@@ -87,5 +87,8 @@
     "checkpoints": "checkpoints",
     "runs": "runs",
     "reports": "reports"
+  },
+  "activity": {
+    "dir": "activity"
   }
 }

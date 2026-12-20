@@ -10,3 +10,5 @@ docs/_build/
 node_modules/
 .omega/
 .env
+
+_site/

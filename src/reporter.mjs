@@ -59,15 +59,16 @@ export async function generateMorningReport({
   config,
   logger,
   state,
+  date = new Date().toISOString().slice(0, 10),
   renderVideoImpl = renderVideo,
   fsImpl = fs,
 }) {
   const reportsDir = config.paths.reports;
   await fsImpl.promises.mkdir(reportsDir, { recursive: true });
-  const reportPath = path.join(reportsDir, "morning-report.md");
+  const reportPath = path.join(reportsDir, `morning-report-${date}.md`);
   await fsImpl.promises.writeFile(reportPath, buildMorningReportMarkdown(state), "utf8");
 
-  const videoPath = path.join(reportsDir, "morning-briefing.mp4");
+  const videoPath = path.join(reportsDir, `morning-briefing-${date}.mp4`);
   const storyboard = buildReportStoryboard(state);
   const video = await renderVideoImpl({
     config,
