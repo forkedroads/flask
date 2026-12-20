@@ -195,6 +195,31 @@ def test_config_missing_file():
     assert not app.config.from_file("missing.json", load=json.load, silent=True)
 
 
+def test_config_from_file_silent_notadir():
+    """Test that from_file(silent=True) ignores ENOTDIR when a path
+    component is a regular file, matching the behavior of from_pyfile."""
+    import tempfile
+    import os
+
+    # Create a temporary directory with a file where a subdirectory is expected
+    with tempfile.TemporaryDirectory() as tmpdir:
+        # Create a regular file at a path component
+        child_file = os.path.join(tmpdir, "child.json")
+        with open(child_file, "w") as f:
+            f.write('{"foo": "bar"}')
+
+        # Create a parent directory structure where a component is a file
+        # We'll use a path like "parent/child.json" where "parent" is actually a file
+        parent_file = os.path.join(tmpdir, "parent")
+        with open(parent_file, "w") as f:
+            f.write("# not a directory")
+
+        app = flask.Flask(__name__)
+        # This should return False (silently ignore ENOTDIR) instead of raising
+        result = app.config.from_file(os.path.join("parent", "child.json"), load=json.load, silent=True)
+        assert result is False
+
+
 def test_custom_config_class():
     class Config(flask.Config):
         pass
