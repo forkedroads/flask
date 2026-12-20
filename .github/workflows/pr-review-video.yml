@@ -36,7 +36,7 @@ jobs:
       - name: Install project dependencies, OpenCode CLI & Omega CLI
         run: |
           npm ci || npm install
-          npm install -g opencode-ai @future-agi/omega
+          npm install -g @opencode/cli @future-agi/omega
 
       - name: Run Unified 5-Step Pipeline (PR Review + HyperFrames MP4)
         env:

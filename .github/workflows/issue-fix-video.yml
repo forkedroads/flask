@@ -40,7 +40,7 @@ jobs:
           sudo apt-get update && sudo apt-get install -y ffmpeg
           pip install -e . pytest
           npm ci || npm install
-          npm install -g opencode-ai @future-agi/omega
+          npm install -g @opencode/cli @future-agi/omega
 
       - name: Run Unified 5-Step Pipeline (Issue Explain/Fix + Draft PR + MP4)
         env:
