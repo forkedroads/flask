@@ -45,6 +45,7 @@ jobs:
       - name: Run Unified 5-Step Pipeline (Issue Explain/Fix + Draft PR + MP4)
         env:
           AGENT_PROVIDER: opencode
+          LLM_BACKEND: openrouter
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TARGET_REPO: ${{ github.repository }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}

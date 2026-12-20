@@ -55,6 +55,7 @@ jobs:
       - name: Run Single Night Shift Tick (Persists checkpoints/ & runs/)
         env:
           AGENT_PROVIDER: tirion
+          LLM_BACKEND: openrouter
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TARGET_REPO: ${{ github.repository }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
