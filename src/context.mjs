@@ -79,7 +79,15 @@ export async function collectIssueContext({ config, github, number, logger }) {
   }
 
   const labels = (issue.labels || []).map((label) => (typeof label === "string" ? label : label.name)).filter(Boolean);
-  const recentComments = comments.slice(-config.limits.maxComments).map((comment) => ({
+  const relevantComments = comments.filter((comment) => {
+    const body = String(comment.body || "");
+    const login = String(comment.user?.login || "").toLowerCase();
+    if (/^\s*\/(explain-video|review-video)\b/i.test(body)) return false;
+    if (comment.user?.type === "Bot" || login === "github-actions" || login === "github-actions[bot]") return false;
+    if (body.includes("<!-- nightshift:")) return false;
+    return true;
+  });
+  const recentComments = relevantComments.slice(-config.limits.maxComments).map((comment) => ({
     author: comment.user?.login || "unknown",
     body: truncate(comment.body || "", config.limits.maxCommentChars).text,
   }));

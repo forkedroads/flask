@@ -5,15 +5,27 @@
 - **Items processed:** 1
 - **Fixes used:** 0 / 2
 
-## Items
+## Summary
 
-| Item | Title | Outcome | Links |
+- **Pull requests reviewed:** 0
+- **Issue fixes completed:** 0
+- **Issue fix attempts that failed the gate:** 0
+- **Issues escalated to human (no fix attempted):** 1
+- **Issues refused/skipped (no fix attempted):** 0
+
+## Pull Requests
+
+No pull requests were processed during this shift.
+
+## Issues
+
+| Issue | Title | Outcome | Links |
 | --- | --- | --- | --- |
-| #2 | [Demo Replay #6146] Add Cloudflare to Flask Hosting Platforms docs? | refused (escalate_human) | [Video](https://github.com/forkedroads/flask/releases/download/video-previews/issue-2-fix-overview.mp4) · [Comment](https://github.com/forkedroads/flask/issues/2#issuecomment-7878367036) |
+| #2 | [Demo Replay #6146] Add Cloudflare to Flask Hosting Platforms docs? | Escalated to human — no fix attempted | [Video](https://github.com/forkedroads/flask/releases/download/video-previews/issue-2-fix-overview.mp4) · [Comment](https://github.com/forkedroads/flask/issues/2#issuecomment-7878367036) |
 
 ## Refused or Escalated (Honest Report)
 
-- **#2 [Demo Replay #6146] Add Cloudflare to Flask Hosting Platforms docs?** — escalate_human
+- **#2 [Demo Replay #6146] Add Cloudflare to Flask Hosting Platforms docs?** — Escalated to human — no fix attempted
 
 ## Cost
 

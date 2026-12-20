@@ -36,6 +36,7 @@ import { runNightShiftTick, runPipeline } from "../src/shift.mjs";
 import { runTriage, validateReviewerResult, validateScreenerResult, wrapUntrusted } from "../src/triage.mjs";
 import {
   buildCompositionHtml,
+  buildReportStoryboard,
   buildTriageStoryboard,
   normalizeStoryboard,
   renderVideo,
@@ -1139,7 +1140,9 @@ test("night shift: 1 item per tick, fixes-only budget, state persists and report
   assert.ok(fs.existsSync(path.join(config.paths.reports, "morning-briefing-2026-12-19.mp4")));
   const report = fs.readFileSync(path.join(config.paths.reports, "morning-report-2026-12-19.md"), "utf8");
   assert.match(report, /Total Cost: \$0\.00/);
-  assert.match(report, /skipped_budget/);
+  assert.match(report, /fix budget exhausted/);
+  assert.match(report, /## Pull Requests/);
+  assert.match(report, /## Issues/);
 
   const markdown = buildMorningReportMarkdown({
     shiftId: "shift-test",
@@ -1152,7 +1155,55 @@ test("night shift: 1 item per tick, fixes-only budget, state persists and report
     ],
   });
   assert.match(markdown, /Refused or Escalated/);
-  assert.match(markdown, /escalate_human/);
+  assert.match(markdown, /Escalated to human — no fix attempted/);
+  assert.match(markdown, /Fix attempted — completed/);
+});
+
+test("video/report: storyboards separate PRs, fixes, escalations and truncate long text", () => {
+  const config = makeConfig();
+  const state = {
+    shiftId: "shift-x",
+    fixesUsed: 1,
+    maxFixesPerShift: 2,
+    processed: [
+      { type: "pr", number: 1, title: "PR one", status: "completed", verdict: "comment" },
+      { type: "issue", number: 4, title: "Bug fix", status: "completed", decision: "proceed", draftPrUrl: "https://x/5" },
+      { type: "issue", number: 2, title: "Docs issue", status: "completed", decision: "escalate_human" },
+      { type: "issue", number: 3, title: "Refused issue", status: "completed", decision: "wontfix_out_of_scope" },
+    ],
+  };
+  const sb = buildReportStoryboard(state);
+  const prScene = sb.find((scene) => scene.title === "Pull Requests");
+  const fixScene = sb.find((scene) => scene.title.includes("Issue Fixes"));
+  const escScene = sb.find((scene) => scene.title.includes("Escalated"));
+  assert.ok(prScene.bullets.some((b) => b.includes("#1")));
+  assert.ok(fixScene.bullets.some((b) => b.includes("#4")));
+  assert.ok(!fixScene.bullets.some((b) => b.includes("#2")));
+  assert.ok(escScene.bullets.some((b) => b.includes("#2") && /escalated/i.test(b)));
+  assert.ok(escScene.bullets.some((b) => b.includes("#3") && /refused/i.test(b)));
+  assert.ok(!escScene.bullets.some((b) => b.includes("#4")));
+
+  const markdown = buildMorningReportMarkdown(state);
+  assert.match(markdown, /Reviewed — verdict: comment/);
+  assert.match(markdown, /Fix attempted — completed \(Draft PR\)/);
+  assert.match(markdown, /Escalated to human — no fix attempted/);
+  assert.match(markdown, /Refused \(wontfix_out_of_scope\) — no fix attempted/);
+
+  const longTriage = {
+    decision: "escalate_human",
+    confidence: 0.9,
+    evidence: ["evidence ".repeat(40)],
+    rationale: "rationale ".repeat(60),
+    risk: "high",
+  };
+  const longContext = { ...ISSUE_CONTEXT, title: "A very long issue title ".repeat(10) };
+  const normalized = normalizeStoryboard(buildTriageStoryboard(longTriage, longContext), config);
+  for (const scene of normalized.scenes) {
+    assert.ok(scene.title.length <= 80, `title too long: ${scene.title.length}`);
+    for (const bullet of scene.bullets) assert.ok(bullet.length <= 120, `bullet too long: ${bullet.length}`);
+  }
+  const html = buildCompositionHtml({ title: "T", storyboard: normalized.scenes, totalDurationSec: normalized.totalDurationSec });
+  assert.match(html, /scene dense/);
 });
 
 test("reporter: generateMorningReport writes markdown and video", async () => {

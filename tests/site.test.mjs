@@ -287,6 +287,20 @@ test("site build: generates home, day pages, archive, videos, data, reports and 
         },
         cost: "$0.00",
       },
+      {
+        id: "issue-2",
+        timestamp: "2026-12-20T00:30:00Z",
+        kind: "issue-escalation",
+        repo: "demo-user/flask",
+        number: 2,
+        title: "Docs question",
+        url: "https://github.com/demo-user/flask/issues/2",
+        status: "completed",
+        decision: "escalate_human",
+        risk: "med",
+        summary: "Escalated.",
+        cost: "$0.00",
+      },
     ],
   });
   fs.writeFileSync(path.join(reportsDir, "pr-review.mp4"), "LOCAL-PR-VIDEO");
@@ -337,6 +351,11 @@ test("site build: generates home, day pages, archive, videos, data, reports and 
   assert.match(dayHtml, /src="\.\.\/videos\/pr-1-review\.mp4"/);
   assert.match(dayHtml, /poster="\.\.\/media\/pr-1-review\.jpg"/);
   assert.match(dayHtml, /Draft PR #5/);
+  assert.match(dayHtml, /Pull Requests \(1\)/);
+  assert.match(dayHtml, /Issue Fixes Attempted \(1\)/);
+  assert.match(dayHtml, /Issues Escalated or Refused — No Fix Attempted \(1\)/);
+  assert.match(dayHtml, /Fix attempted — completed \(Draft PR\)/);
+  assert.match(dayHtml, /Escalated to human — no fix attempted/);
   assert.match(dayHtml, /Site implemented/);
   assert.match(dayHtml, /Total Cost: \$0\.00/);
   assert.ok(!dayHtml.includes("<script>alert"));

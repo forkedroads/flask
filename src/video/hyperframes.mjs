@@ -24,6 +24,22 @@ export function escapeHtml(value) {
     .replaceAll("'", "&#39;");
 }
 
+function truncateAtWord(value, maxChars) {
+  const text = String(value ?? "").replace(/\s+/g, " ").trim();
+  if (text.length <= maxChars) return text;
+  const cut = text.slice(0, maxChars - 1);
+  const lastSpace = cut.lastIndexOf(" ");
+  return `${(lastSpace > maxChars * 0.55 ? cut.slice(0, lastSpace) : cut).trimEnd()}…`;
+}
+
+function sanitizeCodeSnippet(value, maxLines = 6, maxLineChars = 72) {
+  if (typeof value !== "string" || !value.trim()) return null;
+  const lines = value.replace(/\r\n/g, "\n").split("\n").slice(0, maxLines).map((line) => truncateAtWord(line, maxLineChars));
+  const originalLines = value.replace(/\r\n/g, "\n").split("\n").length;
+  if (originalLines > maxLines) lines.push("…");
+  return lines.join("\n");
+}
+
 function redistribute(durations, target, minDur, maxDur) {
   let diff = round1(target - sum(durations));
   let guard = 0;
@@ -78,16 +94,17 @@ export function normalizeStoryboard(scenes, config, fallbackTitle = "NightShift 
   const targetMax = config?.video?.targetMaxSec ?? 45;
   const list = Array.isArray(scenes) && scenes.length >= 2 ? scenes.slice(0, 6) : fallbackScenes(fallbackTitle);
   const normalized = list.map((scene, index) => {
-    const bullets =
+    const rawBullets =
       Array.isArray(scene?.bullets) && scene.bullets.length > 0
         ? scene.bullets.map((b) => String(b)).filter((b) => b.trim().length > 0)
         : ["No details provided."];
+    const bullets = rawBullets.slice(0, 4).map((b) => truncateAtWord(b, 118));
     const duration = Number(scene?.durationSec ?? 8);
     return {
-      title: String(scene?.title || `Scene ${index + 1}`),
-      badge: String(scene?.badge || "NIGHTSHIFT"),
+      title: truncateAtWord(scene?.title || `Scene ${index + 1}`, 74),
+      badge: truncateAtWord(scene?.badge || "NIGHTSHIFT", 24),
       bullets: bullets.length > 0 ? bullets : ["No details provided."],
-      codeSnippet: typeof scene?.codeSnippet === "string" && scene.codeSnippet.trim() ? scene.codeSnippet : null,
+      codeSnippet: sanitizeCodeSnippet(scene?.codeSnippet),
       durationSec: Number.isFinite(duration) ? duration : 8,
     };
   });
@@ -117,7 +134,10 @@ function renderScene(scene, index, total, start, safeMode) {
     !safeMode && scene.codeSnippet
       ? `\n        <pre class="code"><code>${escapeHtml(scene.codeSnippet)}</code></pre>`
       : "";
-  return `      <section id="scene-${index}" class="clip scene${safeMode ? " safe" : ""}" data-start="${start}" data-duration="${scene.durationSec}" data-track-index="0">
+  const textWeight = scene.bullets.reduce((totalChars, bullet) => totalChars + bullet.length, 0);
+  const dense = scene.bullets.length >= 4 || textWeight > 180 || Boolean(code);
+  const classes = `clip scene${safeMode ? " safe" : ""}${dense ? " dense" : ""}`;
+  return `      <section id="scene-${index}" class="${classes}" data-start="${start}" data-duration="${scene.durationSec}" data-track-index="0">
         <span class="badge">${escapeHtml(scene.badge)}</span>
         <span class="counter">${String(index + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}</span>
         <h1>${escapeHtml(scene.title)}</h1>
@@ -142,6 +162,11 @@ const BASE_CSS = `
     .scene.safe { background: #0b1020; }
     .scene.safe h1 { font-size: 48px; }
     .scene.safe li { font-size: 26px; }
+    .scene.dense { padding: 104px 64px 64px; gap: 14px; overflow: hidden; }
+    .scene.dense h1 { font-size: 42px; }
+    .scene.dense li { font-size: 23px; line-height: 1.25; }
+    .scene.dense .code { font-size: 16px; padding: 12px 16px; }
+    .scene li, .scene h1 { overflow-wrap: anywhere; }
 `;
 
 function timelineScript(scenes, starts, totalDuration) {
@@ -225,74 +250,103 @@ export function buildTriageStoryboard(triage, context) {
     wontfix_out_of_scope: "Won't Fix (Out of Scope)",
     escalate_human: "Escalated to Human",
   };
-  const evidence = (triage.evidence || []).slice(0, 4);
-  const rationale = triage.rationale || "No additional rationale provided.";
+  const isIssue = context.type === "issue";
+  const kindLabel = isIssue ? "Issue" : "PR";
+  const evidence = (triage.evidence || []).map((item) => truncateAtWord(item, 100)).slice(0, 3);
+  const rationale = truncateAtWord(triage.rationale || "No additional rationale provided.", 145);
   return [
     {
       title: `Triage: ${decisionLabels[triage.decision] || triage.decision}`,
-      badge: "TRIAGE",
+      badge: `${kindLabel} TRIAGE`,
       durationSec: 8,
       bullets: [
         `Decision: ${triage.decision}`,
-        `Confidence: ${Math.round((Number(triage.confidence) || 0) * 100)}%`,
-        `Risk: ${triage.risk || "n/a"}`,
+        `Confidence ${Math.round((Number(triage.confidence) || 0) * 100)}% · Risk ${triage.risk || "n/a"}`,
+        "No automatic code changes were made",
       ],
     },
     {
-      title: "Evidence",
-      badge: "WHY",
+      title: "Key Evidence",
+      badge: "EVIDENCE",
       durationSec: 9,
       bullets: evidence.length > 0 ? evidence : ["No evidence recorded."],
     },
     {
-      title: `#${context.number}: ${context.title}`.slice(0, 90),
-      badge: "ITEM",
-      durationSec: 8,
-      bullets: [rationale.slice(0, 220), `Author: ${context.author || "unknown"}`],
+      title: "Why This Decision",
+      badge: "RATIONALE",
+      durationSec: 9,
+      bullets: [rationale, `${kindLabel} #${context.number} · ${truncateAtWord(context.title, 78)}`],
     },
     {
       title: "Next Step",
       badge: "HUMAN REVIEW",
       durationSec: 7,
-      bullets: ["No code changes were attempted automatically.", "A human maintainer should review this item."],
+      bullets: [
+        isIssue ? "No fix was attempted automatically." : "No code review was attempted automatically.",
+        "A human maintainer should review this item.",
+      ],
     },
   ];
 }
 
 export function buildReportStoryboard(state) {
   const processed = state.processed || [];
-  const fixed = processed.filter((item) => item.status === "completed");
-  const refused = processed.filter(
-    (item) => item.decision && item.decision !== "proceed" || item.status === "aborted_gate_failed" || item.status === "skipped_budget",
+  const prs = processed.filter((item) => item.type === "pr");
+  const issueItems = processed.filter((item) => item.type !== "pr");
+  const fixes = issueItems.filter((item) => item.decision === "proceed" && item.status === "completed");
+  const failed = issueItems.filter((item) => item.decision === "proceed" && item.status === "aborted_gate_failed");
+  const escalated = issueItems.filter((item) => item.decision === "escalate_human");
+  const refused = issueItems.filter(
+    (item) =>
+      (item.decision && item.decision !== "proceed" && item.decision !== "escalate_human") ||
+      item.status === "skipped_budget",
   );
-  const describe = (item) => `#${item.number} ${item.title || ""} (${item.status || item.decision || "processed"})`.slice(0, 90);
+  const itemLine = (item) => `#${item.number} ${truncateAtWord(item.title || "", 68)}`;
+  const fixLines = [
+    ...fixes.map((item) => `${itemLine(item)} — fix completed${item.draftPrUrl ? " (Draft PR)" : ""}`),
+    ...failed.map((item) => `${itemLine(item)} — fix attempted, gate failed`),
+  ];
+  const honestLines = [
+    ...escalated.map((item) => `${itemLine(item)} — escalated to human (no fix attempted)`),
+    ...refused.map((item) => `${itemLine(item)} — refused (${item.decision || item.status}); no fix attempted`),
+  ];
   return [
     {
       title: "Night Shift Morning Briefing",
       badge: "SUMMARY",
-      durationSec: 8,
+      durationSec: 7,
       bullets: [
         `Shift: ${state.shiftId || "night-shift"}`,
         `Items processed: ${processed.length}`,
-        `Fixes used: ${state.fixesUsed || 0} / ${state.maxFixesPerShift ?? "n/a"}`,
+        `PRs ${prs.length} · Issue fixes ${fixes.length} · Escalated ${escalated.length} · Refused ${refused.length}`,
+        `Fix budget used: ${state.fixesUsed || 0} / ${state.maxFixesPerShift ?? "n/a"}`,
       ],
     },
     {
-      title: "Completed Fixes",
-      badge: "FIXED",
-      durationSec: 9,
-      bullets: fixed.length > 0 ? fixed.slice(0, 4).map(describe) : ["No fixes completed this shift."],
+      title: "Pull Requests",
+      badge: "PRS",
+      durationSec: 7,
+      bullets:
+        prs.length > 0
+          ? prs.slice(0, 4).map((item) => `${itemLine(item)} — ${item.verdict || "reviewed"}`)
+          : ["No pull requests reviewed this shift."],
     },
     {
-      title: "Refused or Escalated",
+      title: "Issue Fixes Attempted",
+      badge: "FIXES",
+      durationSec: 7,
+      bullets: fixLines.length > 0 ? fixLines.slice(0, 4) : ["No issue fixes attempted this shift."],
+    },
+    {
+      title: "Escalated & Refused",
       badge: "HONEST",
-      durationSec: 9,
-      bullets: refused.length > 0 ? refused.slice(0, 4).map(describe) : ["No items were refused or escalated."],
+      durationSec: 8,
+      bullets: honestLines.length > 0 ? honestLines.slice(0, 4) : ["No issues escalated or refused this shift."],
     },
     {
       title: "Total Cost: $0.00",
       badge: "COST",
-      durationSec: 8,
+      durationSec: 7,
       bullets: [
         "All models ran on the OpenRouter :free tier.",
         "HyperFrames rendered locally with FFmpeg.",

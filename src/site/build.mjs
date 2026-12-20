@@ -7,10 +7,10 @@ import { escapeHtml, parseRunningLog, renderMarkdown } from "./markdown.mjs";
 
 const KIND_META = {
   "pr-review": { label: "PR Review", cls: "blue" },
-  "pr-triage": { label: "PR Triage", cls: "purple" },
-  "issue-fix": { label: "Issue Fix", cls: "green" },
-  "issue-escalation": { label: "Escalated", cls: "amber" },
-  "issue-refusal": { label: "Refused", cls: "red" },
+  "pr-triage": { label: "PR Triage (no review)", cls: "purple" },
+  "issue-fix": { label: "Issue Fix Attempt", cls: "green" },
+  "issue-escalation": { label: "Escalated to Human", cls: "amber" },
+  "issue-refusal": { label: "Refused (no fix)", cls: "red" },
   "night-shift": { label: "Night Shift", cls: "purple" },
 };
 
@@ -120,30 +120,65 @@ function countKinds(entries) {
   return counts;
 }
 
-function countsHtml(entries) {
-  const counts = countKinds(entries);
-  return Object.entries(counts)
-    .map(([kind, count]) => {
-      const meta = kindMeta(kind);
-      return `<span class="badge ${meta.cls}">${escapeHtml(meta.label)} ${count}</span>`;
-    })
-    .join(" ");
+function summaryCounts(entries) {
+  const counts = {
+    prs: 0,
+    fixesCompleted: 0,
+    fixesFailed: 0,
+    escalated: 0,
+    refused: 0,
+    nightShift: 0,
+  };
+  for (const entry of entries) {
+    if (entry.kind === "pr-review" || entry.kind === "pr-triage") counts.prs += 1;
+    else if (entry.kind === "issue-fix") {
+      if (entry.status === "aborted_gate_failed") counts.fixesFailed += 1;
+      else counts.fixesCompleted += 1;
+    } else if (entry.kind === "issue-escalation") counts.escalated += 1;
+    else if (entry.kind === "issue-refusal") counts.refused += 1;
+    else if (entry.kind === "night-shift") counts.nightShift += 1;
+  }
+  return counts;
+}
+
+function summaryBadges(entries) {
+  const counts = summaryCounts(entries);
+  const parts = [];
+  if (counts.prs > 0) parts.push(`<span class="badge blue">PRs ${counts.prs}</span>`);
+  if (counts.fixesCompleted > 0) parts.push(`<span class="badge green">Issue fixes ${counts.fixesCompleted}</span>`);
+  if (counts.fixesFailed > 0) parts.push(`<span class="badge red">Fix failed ${counts.fixesFailed}</span>`);
+  if (counts.escalated > 0) parts.push(`<span class="badge amber">Escalated ${counts.escalated}</span>`);
+  if (counts.refused > 0) parts.push(`<span class="badge red">Refused ${counts.refused}</span>`);
+  if (counts.nightShift > 0) parts.push(`<span class="badge purple">Night Shift ${counts.nightShift}</span>`);
+  if (parts.length === 0) return `<span class="badge gray">No bot activity</span>`;
+  return parts.join(" ");
+}
+
+function outcomeInfo(entry) {
+  if (entry.kind === "pr-review") return { label: `Reviewed — verdict: ${entry.verdict || "n/a"}`, cls: "blue" };
+  if (entry.kind === "pr-triage") return { label: `Triage: ${entry.decision || "n/a"} — no review attempted`, cls: "amber" };
+  if (entry.kind === "issue-fix") {
+    return entry.status === "aborted_gate_failed"
+      ? { label: "Fix attempted — gate failed (Draft PR not ready)", cls: "red" }
+      : { label: "Fix attempted — completed (Draft PR)", cls: "green" };
+  }
+  if (entry.kind === "issue-escalation") return { label: "Escalated to human — no fix attempted", cls: "amber" };
+  if (entry.kind === "issue-refusal") return { label: "Refused — no fix attempted", cls: "red" };
+  if (entry.kind === "night-shift") return { label: "Shift summary", cls: "purple" };
+  return { label: entry.status || "processed", cls: "gray" };
 }
 
 function entryBadges(entry) {
   const meta = kindMeta(entry.kind);
-  const badges = [`<span class="badge ${meta.cls}">${escapeHtml(meta.label)}</span>`];
-  if (entry.verdict) badges.push(`<span class="badge blue">verdict: ${escapeHtml(entry.verdict)}</span>`);
-  if (entry.decision && entry.decision !== "proceed") {
-    badges.push(`<span class="badge amber">decision: ${escapeHtml(entry.decision)}</span>`);
-  }
+  const outcome = outcomeInfo(entry);
+  const badges = [
+    `<span class="badge ${meta.cls}">${escapeHtml(meta.label)}</span>`,
+    `<span class="badge ${outcome.cls}">${escapeHtml(outcome.label)}</span>`,
+  ];
   if (entry.risk) badges.push(`<span class="badge gray">risk: ${escapeHtml(entry.risk)}</span>`);
   if (entry.gate?.status) {
     const cls = entry.gate.status === "passed" ? "green" : entry.gate.status === "failed" ? "red" : "gray";
     badges.push(`<span class="badge ${cls}">gate: ${escapeHtml(entry.gate.status)}${entry.gate.gateStatus ? ` (${escapeHtml(entry.gate.gateStatus)})` : ""}</span>`);
-  }
-  if (entry.status && entry.status !== "completed") {
-    badges.push(`<span class="badge red">status: ${escapeHtml(entry.status)}</span>`);
   }
   if (entry.findingsCount !== null && entry.findingsCount !== undefined) {
     badges.push(`<span class="badge gray">${Number(entry.findingsCount)} finding(s)</span>`);
@@ -209,19 +244,36 @@ function renderProjectLog(logItems) {
 function renderDayPage(day, ctx) {
   const prefix = "../";
   const entries = [...day.entries].sort((a, b) => String(b.timestamp || "").localeCompare(String(a.timestamp || "")));
+  const prEntries = entries.filter((entry) => entry.kind === "pr-review" || entry.kind === "pr-triage");
+  const fixEntries = entries.filter((entry) => entry.kind === "issue-fix");
+  const noFixEntries = entries.filter((entry) => entry.kind === "issue-escalation" || entry.kind === "issue-refusal");
+  const nightEntries = entries.filter((entry) => entry.kind === "night-shift");
   const parts = [];
   parts.push(`<div class="hero">
       <div class="kicker">Daily Activity</div>
       <h1>${escapeHtml(day.date)}</h1>
-      <div class="counts">${countsHtml(entries)} ${day.projectLog.length ? `<span class="badge gray">Project updates ${day.projectLog.length}</span>` : ""}</div>
+      <div class="counts">${summaryBadges(entries)} ${day.projectLog.length ? `<span class="badge gray">Project updates ${day.projectLog.length}</span>` : ""}</div>
     </div>`);
   parts.push(`<p><a href="../archive.html">← All days</a> · <a href="../index.html">Home</a></p>`);
 
-  if (entries.length > 0) {
-    parts.push(`<h2>NightShift Activity</h2>`);
-    parts.push(entries.map((entry) => renderEntryCard(entry, ctx, prefix)).join("\n"));
-  } else {
+  if (entries.length === 0) {
     parts.push(`<h2>NightShift Activity</h2><p class="muted">No PR or issue activity recorded for this day.</p>`);
+  }
+  if (prEntries.length > 0) {
+    parts.push(`<h2>Pull Requests (${prEntries.length})</h2>`);
+    parts.push(prEntries.map((entry) => renderEntryCard(entry, ctx, prefix)).join("\n"));
+  }
+  if (fixEntries.length > 0) {
+    parts.push(`<h2>Issue Fixes Attempted (${fixEntries.length})</h2>`);
+    parts.push(fixEntries.map((entry) => renderEntryCard(entry, ctx, prefix)).join("\n"));
+  }
+  if (noFixEntries.length > 0) {
+    parts.push(`<h2>Issues Escalated or Refused — No Fix Attempted (${noFixEntries.length})</h2>`);
+    parts.push(noFixEntries.map((entry) => renderEntryCard(entry, ctx, prefix)).join("\n"));
+  }
+  if (nightEntries.length > 0) {
+    parts.push(`<h2>Night Shift (${nightEntries.length})</h2>`);
+    parts.push(nightEntries.map((entry) => renderEntryCard(entry, ctx, prefix)).join("\n"));
   }
 
   if (day.projectLog.length > 0) {
@@ -248,16 +300,17 @@ function renderDayPage(day, ctx) {
 
 function renderHome(days, ctx) {
   const allEntries = days.flatMap((day) => day.entries);
-  const counts = countKinds(allEntries);
+  const counts = summaryCounts(allEntries);
   const latestDay = days[0];
   const latestVideos = allEntries.filter((entry) => entry.video?.assetName).slice(0, 4);
   const stats = [
     ["Days tracked", days.length],
-    ["Total activity", allEntries.length],
-    ["PR reviews", counts["pr-review"] || 0],
-    ["Issue fixes", counts["issue-fix"] || 0],
-    ["Escalations", counts["issue-escalation"] || 0],
-    ["Night shifts", counts["night-shift"] || 0],
+    ["Pull requests", counts.prs],
+    ["Issue fixes completed", counts.fixesCompleted],
+    ["Fix attempts failed", counts.fixesFailed],
+    ["Escalated to human", counts.escalated],
+    ["Refused (no fix)", counts.refused],
+    ["Night shifts", counts.nightShift],
     ["Total cost", "$0.00"],
   ];
   const body = [];
@@ -282,7 +335,7 @@ function renderHome(days, ctx) {
   for (const day of days) {
     body.push(`<div class="day-card">
         <a class="day-link" href="days/${day.date}.html">${day.date}</a>
-        <div class="counts">${countsHtml(day.entries)} ${day.projectLog.length ? `<span class="badge gray">Project updates ${day.projectLog.length}</span>` : ""}</div>
+        <div class="counts">${summaryBadges(day.entries)} ${day.projectLog.length ? `<span class="badge gray">Project updates ${day.projectLog.length}</span>` : ""}</div>
       </div>`);
   }
   body.push(`</div>`);
@@ -298,7 +351,7 @@ function renderArchive(days, ctx) {
     const searchText = `${day.date} ${day.entries.map((entry) => `${entry.title || ""} ${entry.kind || ""}`).join(" ")} ${day.projectLog.map((item) => item.title).join(" ")}`.toLowerCase();
     body.push(`<div class="day-card" data-search="${escapeHtml(searchText)}">
         <a class="day-link" href="days/${day.date}.html">${day.date}</a>
-        <div class="counts">${countsHtml(day.entries)} ${day.projectLog.length ? `<span class="badge gray">Project updates ${day.projectLog.length}</span>` : ""}</div>
+        <div class="counts">${summaryBadges(day.entries)} ${day.projectLog.length ? `<span class="badge gray">Project updates ${day.projectLog.length}</span>` : ""}</div>
       </div>`);
   }
   body.push(`</div>`);
