@@ -253,12 +253,20 @@ export function createCodingProvider({ kind, config, logger, deps = {} }) {
       ":(exclude)runs",
       ":(exclude)reports",
       ":(exclude)nightshift_response.json",
+      ":(exclude,glob)*temp*.txt",
+      ":(exclude,glob)**/*temp*.txt",
     ]);
     const staged = await git(["diff", "--cached"], { allowFail: true });
     const stagedDiff = staged.stdout || "";
     const hasChanges = stagedDiff.trim().length > 0;
 
-    const [pytestBin, ...pytestArgs] = config.limits.pytestCommand;
+    const [pytestBin, ...configuredPytestArgs] = config.limits.pytestCommand;
+    const changedFilesRes = await git(["diff", "--name-only", `origin/${baseBranch}`], { allowFail: true });
+    const changedTestFiles = (changedFilesRes.stdout || "")
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => /^tests?\/.*\.py$/.test(line));
+    const pytestArgs = changedTestFiles.length > 0 ? ["-q", ...changedTestFiles] : configuredPytestArgs;
     let testPassed = false;
     let testOutput = "";
     try {

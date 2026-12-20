@@ -791,6 +791,9 @@ test("providers: solveIssue orchestrates branch, agent edit, pytest, push and dr
     (bin, args) => {
       if (bin === "git") {
         if (args[0] === "diff" && args.includes("--cached")) return { code: 0, stdout: diffText };
+        if (args[0] === "diff" && args[1] === "--name-only") {
+          return { code: 0, stdout: "src/flask/config.py\ntests/test_config.py\n" };
+        }
         if (args[0] === "diff" && String(args[1]).startsWith("origin/")) return { code: 0, stdout: diffText };
         return { code: 0, stdout: "" };
       }
@@ -821,6 +824,8 @@ test("providers: solveIssue orchestrates branch, agent edit, pytest, push and dr
   const gitCalls = runCommandImpl.calls.filter((call) => call.bin === "git").map((call) => call.args.join(" "));
   assert.ok(gitCalls.some((line) => line.startsWith("checkout -B nightshift/issue-7")));
   assert.ok(gitCalls.some((line) => line.startsWith("add -A") && line.includes(":(exclude)checkpoints")));
+  const pytestCall = runCommandImpl.calls.find((call) => call.bin === "pytest");
+  assert.ok(pytestCall.args.includes("tests/test_config.py"));
   assert.ok(gitCalls.some((line) => line.startsWith("commit -m")));
   assert.ok(gitCalls.some((line) => line.startsWith("push -u origin HEAD:refs/heads/nightshift/issue-7")));
 });
