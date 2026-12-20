@@ -824,6 +824,7 @@ test("providers: solveIssue orchestrates branch, agent edit, pytest, push and dr
   const gitCalls = runCommandImpl.calls.filter((call) => call.bin === "git").map((call) => call.args.join(" "));
   assert.ok(gitCalls.some((line) => line.startsWith("checkout -B nightshift/issue-7")));
   assert.ok(gitCalls.some((line) => line === "add -u"));
+  assert.ok(gitCalls.some((line) => line === "reset -q -- runs checkpoints reports"));
   assert.ok(gitCalls.some((line) => line.startsWith("add -A -- src tests")));
   const pytestCall = runCommandImpl.calls.find((call) => call.bin === "pytest");
   assert.ok(pytestCall.args.includes("tests/test_config.py"));

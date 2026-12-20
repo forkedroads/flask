@@ -245,6 +245,7 @@ export function createCodingProvider({ kind, config, logger, deps = {} }) {
     });
 
     await git(["add", "-u"]);
+    await git(["reset", "-q", "--", "runs", "checkpoints", "reports"], { allowFail: true });
     await git(["add", "-A", "--", "src", "tests"], { allowFail: true });
     const staged = await git(["diff", "--cached"], { allowFail: true });
     const stagedDiff = staged.stdout || "";
