@@ -252,8 +252,6 @@ export function createCodingProvider({ kind, config, logger, deps = {} }) {
       ":(exclude)checkpoints",
       ":(exclude)runs",
       ":(exclude)reports",
-      ":(exclude)node_modules",
-      ":(exclude).omega",
       ":(exclude)nightshift_response.json",
     ]);
     const staged = await git(["diff", "--cached"], { allowFail: true });
