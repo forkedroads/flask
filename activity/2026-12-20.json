@@ -2,6 +2,37 @@
   "date": "2026-12-20",
   "entries": [
     {
+      "id": "issue-2",
+      "timestamp": "2026-12-20T21:57:08.511Z",
+      "kind": "issue-escalation",
+      "repo": "forkedroads/flask",
+      "number": 2,
+      "title": "[Demo Replay #6146] Add Cloudflare to Flask Hosting Platforms docs?",
+      "url": "https://github.com/forkedroads/flask/issues/2",
+      "status": "completed",
+      "decision": "escalate_human",
+      "risk": "med",
+      "gate": null,
+      "commentUrl": "https://github.com/forkedroads/flask/issues/2#issuecomment-7878367036",
+      "video": {
+        "assetName": "issue-2-fix-overview.mp4",
+        "localName": "issue-fix-overview.mp4",
+        "url": "https://github.com/forkedroads/flask/releases/download/video-previews/issue-2-fix-overview.mp4",
+        "poster": "media/issue-2-fix-overview.jpg"
+      },
+      "models": {
+        "fast": "openrouter:nvidia/nemotron-3.5-lightning:free"
+      },
+      "cost": "$0.00",
+      "summary": "While the core request to add a Cloudflare Workers Flask deployment guide link to the Hosting Platforms docs appears technically straightforward, the surrounding context—personal fork, automated triage, repeated video references, and NightShift's risk flag—creates ambiguity about whether the change should be merged without proper PR process and maintainer review. A human must decide whether to accept the link, request a formal PR, or reject based on policy and link rot risk.",
+      "verdict": null,
+      "draftPrUrl": null,
+      "draftPrNumber": null,
+      "rootCause": null,
+      "findingsCount": null,
+      "branch": null
+    },
+    {
       "id": "pr-1",
       "timestamp": "2026-12-20T17:24:25.858Z",
       "kind": "pr-review",
@@ -116,33 +147,6 @@
       },
       "cost": "$0.00",
       "summary": "Skeptic rejected auto-fix as a subjective documentation change; escalated to human review."
-    },
-    {
-      "id": "issue-2",
-      "timestamp": "2026-12-20T01:36:52Z",
-      "kind": "issue-escalation",
-      "repo": "forkedroads/flask",
-      "number": 2,
-      "title": "[Demo Replay #6146] Add Cloudflare to Flask Hosting Platforms docs?",
-      "url": "https://github.com/forkedroads/flask/issues/2",
-      "status": "completed",
-      "decision": "escalate_human",
-      "risk": "med",
-      "gate": null,
-      "commentUrl": "https://github.com/forkedroads/flask/issues/2#issuecomment-7878367036",
-      "video": {
-        "assetName": "issue-2-fix-overview.mp4",
-        "localName": null,
-        "url": "https://github.com/forkedroads/flask/releases/download/video-previews/issue-2-fix-overview.mp4",
-        "poster": "media/issue-2-fix-overview.jpg"
-      },
-      "models": {
-        "fast": "openrouter:nvidia/nemotron-3.5-lightning:free",
-        "deep": "openrouter:nvidia/nemotron-3.5-lightning:free",
-        "skeptic": "openrouter:nvidia/nemotron-3.5-lightning:free"
-      },
-      "cost": "$0.00",
-      "summary": "Skeptic rejected auto-fix: external documentation link has link-rot/maintenance risk; escalated to a human maintainer."
     }
   ]
 }
