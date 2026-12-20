@@ -2,6 +2,40 @@
   "date": "2026-12-20",
   "entries": [
     {
+      "id": "issue-3",
+      "timestamp": "2026-12-20T23:54:30.796Z",
+      "kind": "issue-fix",
+      "repo": "forkedroads/flask",
+      "number": 3,
+      "title": "Clarify confusing duplicate-method note in get_send_file_max_age and send_static_file docstrings",
+      "url": "https://github.com/forkedroads/flask/issues/3",
+      "status": "completed",
+      "decision": "proceed",
+      "risk": "low",
+      "gate": {
+        "status": "passed",
+        "gateStatus": "OK"
+      },
+      "commentUrl": "https://github.com/forkedroads/flask/issues/3#issuecomment-7878402805",
+      "video": {
+        "assetName": "issue-3-fix-overview.mp4",
+        "localName": "issue-fix-overview.mp4",
+        "url": "https://github.com/forkedroads/flask/releases/download/video-previews/issue-3-fix-overview.mp4",
+        "poster": "media/issue-3-fix-overview.jpg"
+      },
+      "models": {
+        "codingAgent": "openrouter:nvidia/nemotron-3.5-lightning:free"
+      },
+      "cost": "$0.00",
+      "summary": "TestStreaming.test_async_view fails with RuntimeError when asgiref is not installed",
+      "verdict": null,
+      "draftPrUrl": "https://github.com/forkedroads/flask/pull/7",
+      "draftPrNumber": 7,
+      "rootCause": "The test_async_view method in TestStreaming class uses async def view handler but lacks pytest.importorskip(\"asgiref\") guard, unlike tests/test_async.py which has the guard at module level. When client.get().close() triggers WSGI dispatch, Flask's async_to_sync raises RuntimeError because asgiref is missing.",
+      "findingsCount": null,
+      "branch": "nightshift/issue-3"
+    },
+    {
       "id": "issue-2",
       "timestamp": "2026-12-20T23:53:34.878Z",
       "kind": "issue-fix",
@@ -123,33 +157,6 @@
       "cost": "$0.00",
       "summary": "Config.from_file(silent=True) raised NotADirectoryError when a parent path component was a regular file, unlike from_pyfile.",
       "rootCause": "from_file caught only ENOENT and EISDIR in its OSError handler; from_pyfile also catches ENOTDIR."
-    },
-    {
-      "id": "issue-3",
-      "timestamp": "2026-12-20T01:39:40Z",
-      "kind": "issue-escalation",
-      "repo": "forkedroads/flask",
-      "number": 3,
-      "title": "Clarify confusing duplicate-method note in get_send_file_max_age and send_static_file docstrings",
-      "url": "https://github.com/forkedroads/flask/issues/3",
-      "status": "completed",
-      "decision": "escalate_human",
-      "risk": "low",
-      "gate": null,
-      "commentUrl": "https://github.com/forkedroads/flask/issues/3#issuecomment-7878402805",
-      "video": {
-        "assetName": "issue-3-fix-overview.mp4",
-        "localName": null,
-        "url": "https://github.com/forkedroads/flask/releases/download/video-previews/issue-3-fix-overview.mp4",
-        "poster": "media/issue-3-fix-overview.jpg"
-      },
-      "models": {
-        "fast": "openrouter:nvidia/nemotron-3.5-lightning:free",
-        "deep": "openrouter:nvidia/nemotron-3.5-lightning:free",
-        "skeptic": "openrouter:nvidia/nemotron-3.5-lightning:free"
-      },
-      "cost": "$0.00",
-      "summary": "Skeptic rejected auto-fix as a subjective documentation change; escalated to human review."
     }
   ]
 }
