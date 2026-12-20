@@ -36,7 +36,7 @@ export const DEFAULT_CONFIG = {
     opencode: {
       bin: "opencode",
       args: ["run", "--standalone", "--auto", "--model", "{model}", "{prompt}"],
-      models: ["opencode/deepseek-v4.1-flash-free", "opencode/big-pickle"],
+      models: ["openrouter/nvidia/nemotron-3.5-lightning:free", "openrouter/recursive/flint-v1.1:free"],
       timeoutMs: 300000,
     },
     tirion: {

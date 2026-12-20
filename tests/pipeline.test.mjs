@@ -735,11 +735,11 @@ test("providers: opencode normalizes model, extracts fenced JSON, and repairs in
   });
   const result = await provider.reviewPullRequest(PR_CONTEXT);
   assert.equal(result.verdict, "comment");
-  assert.equal(result.modelsUsed.codingAgent, "opencode/deepseek-v4.1-flash-free");
+  assert.equal(result.modelsUsed.codingAgent, "openrouter:nvidia/nemotron-3.5-lightning:free");
   assert.equal(runCommandImpl.calls.length, 2);
   assert.ok(runCommandImpl.calls[0].args.includes("--standalone"));
   assert.ok(runCommandImpl.calls[0].args.includes("--auto"));
-  assert.ok(runCommandImpl.calls[0].args.includes("opencode/deepseek-v4.1-flash-free"));
+  assert.ok(runCommandImpl.calls[0].args.includes("openrouter/nvidia/nemotron-3.5-lightning:free"));
   assert.ok(warnings.some((msg) => /output invalid/.test(msg)));
 });
 
