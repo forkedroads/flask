@@ -1,5 +1,7 @@
 # Night Shift Morning Report
 
+_Snapshot of this Night Shift window; later PR/issue runs may supersede these outcomes._
+
 - **Shift:** shift-2026-12-20T02
 - **Started:** 2026-12-20T02:26:19.545Z
 - **Items processed:** 1

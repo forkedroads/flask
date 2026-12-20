@@ -47,6 +47,8 @@ export function buildMorningReportMarkdown(state) {
   const lines = [
     "# Night Shift Morning Report",
     "",
+    "_Snapshot of this Night Shift window; later PR/issue runs may supersede these outcomes._",
+    "",
     `- **Shift:** ${state.shiftId || "night-shift"}`,
     `- **Started:** ${state.startedAt || "n/a"}`,
     `- **Items processed:** ${processed.length}`,

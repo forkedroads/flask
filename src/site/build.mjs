@@ -282,9 +282,9 @@ function renderDayPage(day, ctx) {
   }
 
   if (day.report) {
-    parts.push(`<h2>Morning Report</h2>
+    parts.push(`<h2>Morning Report (Shift Snapshot)</h2>
       <div class="card log-section">
-        <p><a href="${prefix}reports/${encodeURIComponent(`morning-report-${day.date}.md`)}" target="_blank" rel="noopener">Raw report (${escapeHtml(day.date)}.md)</a></p>
+        <p class="muted">Historical Night Shift snapshot — later PR/issue activity above may supersede these outcomes. <a href="${prefix}reports/${encodeURIComponent(`morning-report-${day.date}.md`)}" target="_blank" rel="noopener">Raw report (${escapeHtml(day.date)}.md)</a></p>
         ${renderMarkdown(day.report)}
       </div>`);
   }
