@@ -1,0 +1,9 @@
+{
+  "runId": "night-shift-state",
+  "shiftId": "shift-2026-12-20T01",
+  "startedAt": "2026-12-20T01:26:03.725Z",
+  "updatedAt": "2026-12-20T01:26:03.726Z",
+  "fixesUsed": 0,
+  "maxFixesPerShift": 2,
+  "processed": []
+}
