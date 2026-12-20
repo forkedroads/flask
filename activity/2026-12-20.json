@@ -2,6 +2,40 @@
   "date": "2026-12-20",
   "entries": [
     {
+      "id": "issue-2",
+      "timestamp": "2026-12-20T23:58:28.973Z",
+      "kind": "issue-fix",
+      "repo": "forkedroads/flask",
+      "number": 2,
+      "title": "[Demo Replay #6146] Add Cloudflare to Flask Hosting Platforms docs?",
+      "url": "https://github.com/forkedroads/flask/issues/2",
+      "status": "completed",
+      "decision": "proceed",
+      "risk": "low",
+      "gate": {
+        "status": "passed",
+        "gateStatus": "OK"
+      },
+      "commentUrl": "https://github.com/forkedroads/flask/issues/2#issuecomment-7878367036",
+      "video": {
+        "assetName": "issue-2-fix-overview.mp4",
+        "localName": "issue-fix-overview.mp4",
+        "url": "https://github.com/forkedroads/flask/releases/download/video-previews/issue-2-fix-overview.mp4",
+        "poster": "media/issue-2-fix-overview.jpg"
+      },
+      "models": {
+        "codingAgent": "openrouter:nvidia/nemotron-3.5-lightning:free"
+      },
+      "cost": "$0.00",
+      "summary": "Issue requested adding a Cloudflare Workers link to the Flask documentation's 'Hosting Platforms' section, as Cloudflare workers supports deploying Flask applications.",
+      "verdict": null,
+      "draftPrUrl": "https://github.com/forkedroads/flask/pull/6",
+      "draftPrNumber": 6,
+      "rootCause": "The Cloudflare Workers hosting platform was not included in the list of supported platforms in docs/deploying/index.rst, despite having an official Flask deployment guide at https://developers.cloudflare.com/workers/languages/python/packages/flask/",
+      "findingsCount": null,
+      "branch": "nightshift/issue-2"
+    },
+    {
       "id": "issue-3",
       "timestamp": "2026-12-20T23:57:33.202Z",
       "kind": "issue-fix",
@@ -34,40 +68,6 @@
       "rootCause": "Four docstring locations across app.py and blueprints.py each included the sentence 'Note this is a duplicate of the same method in the Flask class.' This suggests a subclass duplication that doesn't exist—the methods are natively part of the Flask/Blueprint class definitions.",
       "findingsCount": null,
       "branch": "nightshift/issue-3"
-    },
-    {
-      "id": "issue-2",
-      "timestamp": "2026-12-20T23:53:34.878Z",
-      "kind": "issue-fix",
-      "repo": "forkedroads/flask",
-      "number": 2,
-      "title": "[Demo Replay #6146] Add Cloudflare to Flask Hosting Platforms docs?",
-      "url": "https://github.com/forkedroads/flask/issues/2",
-      "status": "completed",
-      "decision": "proceed",
-      "risk": "low",
-      "gate": {
-        "status": "passed",
-        "gateStatus": "OK"
-      },
-      "commentUrl": "https://github.com/forkedroads/flask/issues/2#issuecomment-7878367036",
-      "video": {
-        "assetName": "issue-2-fix-overview.mp4",
-        "localName": "issue-fix-overview.mp4",
-        "url": "https://github.com/forkedroads/flask/releases/download/video-previews/issue-2-fix-overview.mp4",
-        "poster": "media/issue-2-fix-overview.jpg"
-      },
-      "models": {
-        "codingAgent": "openrouter:nvidia/nemotron-3.5-lightning:free"
-      },
-      "cost": "$0.00",
-      "summary": "The test_async_view test in tests/test_helpers.py fails with RuntimeError: Install Flask with the 'async' extra in order to use async views. This occurs because the asgiref package, required for Flask to convert async view functions to synchronous WSGI handlers, is not installed in the test environment.",
-      "verdict": null,
-      "draftPrUrl": "https://github.com/forkedroads/flask/pull/6",
-      "draftPrNumber": 6,
-      "rootCause": "The async_to_sync method in src/flask/app.py (line 1136-1143) attempts to import asgiref.sync.async_to_sync without a fallback. When asgiref is not installed, it raises RuntimeError. Although asgiref is listed in the tests dependency group of pyproject.toml, it was not installed in the current test environment.",
-      "findingsCount": null,
-      "branch": "nightshift/issue-2"
     },
     {
       "id": "pr-1",
