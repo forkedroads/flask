@@ -1,8 +1,8 @@
 {
   "runId": "night-shift-state",
-  "shiftId": "shift-2026-12-20T01",
-  "startedAt": "2026-12-20T01:26:03.725Z",
-  "updatedAt": "2026-12-20T07:06:10.643Z",
+  "shiftId": "shift-2026-12-20T13",
+  "startedAt": "2026-12-20T13:47:14.986Z",
+  "updatedAt": "2026-12-20T13:48:05.356Z",
   "fixesUsed": 0,
   "maxFixesPerShift": 2,
   "processed": [
@@ -17,7 +17,7 @@
       "draftPrUrl": null,
       "videoUrl": "https://github.com/forkedroads/flask/releases/download/video-previews/issue-2-fix-overview.mp4",
       "commentUrl": "https://github.com/forkedroads/flask/issues/2#issuecomment-7878367036",
-      "processedAt": "2026-12-20T07:06:10.643Z"
+      "processedAt": "2026-12-20T13:48:05.356Z"
     }
   ]
 }
