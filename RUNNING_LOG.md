@@ -10,7 +10,8 @@
 - **Codebase:** `/Users/forkedroads/development/workspace/nightagent` (source of truth)
 - **Fork clone:** `/Users/forkedroads/development/workspace/flask` (`origin` = `forkedroads/flask`, `upstream` = `pallets/flask`, read-only)
 - **Fork:** https://github.com/forkedroads/flask
-- **Tests:** `npm test` → 26/26 passing
+- **Tests:** `npm test` → 32/32 passing
+- **Daily activity site:** https://forkedroads.github.io/flask/ (GitHub Pages via `.github/workflows/pages.yml`; data in `activity/YYYY-MM-DD.json`; videos inlined from `video-previews` release at build time)
 - **Triage backend in workflows:** `LLM_BACKEND=openrouter` (direct HTTP); Omega CLI backend remains default in config and available behind `src/llm/` seam
 - **Coding agent in workflows:** OpenCode v2 (`@opencode/cli`) with OpenRouter free models; Tirion configured for Night Shift mode
 - **Verified demo flows:**
@@ -29,6 +30,15 @@
 ---
 
 ## Log
+
+### 2026-12-20 — Daily activity site + GitHub Pages deployed
+- Added `src/activity.mjs`: per-day activity files (`activity/YYYY-MM-DD.json`), upsert per day, local atomic writes, GitHub Contents API sync with conflict retry, and `repository_dispatch` trigger for Pages rebuilds.
+- Wired activity recording into pipeline Step 5 (`src/shift.mjs`) and Night Shift report generation; morning reports/briefings now date-specific (`morning-report-<date>.md`, `morning-briefing-<date>.mp4`) and briefings upload to the `video-previews` release.
+- Added `src/site/build.mjs` + `src/site/markdown.mjs`: static site generator (home, day pages, all-days archive with search, video gallery, JSON feeds); embeds videos inline by downloading release assets into the Pages artifact at build time (served as `video/mp4`) with ffmpeg-generated posters.
+- Added `.github/workflows/pages.yml` (GitHub Actions Pages deploy on push, `activity-updated` repository dispatch, manual dispatch) and enabled Pages on fork (`https://forkedroads.github.io/flask/`).
+- Backfilled `activity/2026-12-20.json` with PR #1 review, issue #2/#3 escalations, issue #4 fix → Draft PR #5, and Night Shift summary; day pages also render project changes from this log.
+- Updated `tests/site.test.mjs` + reporter/pipeline tests; `npm test` → 32/32 passing.
+- Verified live: Pages build/deploy run `50655679493` succeeded; site serves `days/2026-12-20.html` with 5 inline videos and `video/mp4` content type.
 
 ### 2026-12-20 — Running log created; demo state consolidated
 - Created `RUNNING_LOG.md` to track all major changes going forward.

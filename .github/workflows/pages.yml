@@ -12,6 +12,8 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/pages.yml"
+  repository_dispatch:
+    types: [activity-updated]
   workflow_dispatch:
 
 permissions:

@@ -159,15 +159,28 @@ export async function recordActivity({ config, logger, entry, date, fetchImpl = 
 
   if (config.activity?.syncRemote && config.targetRepo && config.secrets?.githubToken) {
     try {
+      const apiUrl = config.githubApiUrl || "https://api.github.com";
       await syncDayToGitHub({
         repo: config.targetRepo,
         token: config.secrets.githubToken,
-        apiUrl: config.githubApiUrl || "https://api.github.com",
+        apiUrl,
         date: dayKey,
         entry,
         fetchImpl,
       });
       logger?.info?.(`Recorded activity '${entry.id}' for ${dayKey} (synced to ${config.targetRepo} main).`);
+      if (config.activity?.dispatch !== false) {
+        try {
+          const dispatchRes = await fetchImpl(`${apiUrl}/repos/${config.targetRepo}/dispatches`, {
+            method: "POST",
+            headers: { ...githubHeaders(config.secrets.githubToken), "Content-Type": "application/json" },
+            body: JSON.stringify({ event_type: "activity-updated" }),
+          });
+          if (!dispatchRes.ok) logger?.warn?.(`Activity Pages dispatch failed (${dispatchRes.status}).`);
+        } catch (dispatchErr) {
+          logger?.warn?.(`Activity Pages dispatch failed: ${dispatchErr.message}`);
+        }
+      }
     } catch (err) {
       logger?.warn?.(`Activity GitHub sync failed for '${entry.id}' (local entry kept): ${err.message}`);
     }
