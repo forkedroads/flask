@@ -60,7 +60,9 @@ async function runGateStep({ logger, state, context, result, gatekeeper, provide
   let retryAttempted = false;
   if (gate.status === "failed") {
     retryAttempted = true;
-    logger.warn("Gate failed; feeding exact failure output back to the coding agent for 1 retry.");
+    logger.warn(
+      `Gate failed (${gate.gateStatus || gate.status}); feeding exact failure output back to the coding agent for 1 retry: ${String(gate.failureOutput || gate.message || "").slice(0, 500)}`,
+    );
     try {
       result = await provider.solveIssue(context, {
         retry: { feedback: gate.failureOutput || gate.message || "Quality gate failed.", previous: result },

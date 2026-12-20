@@ -820,6 +820,7 @@ test("providers: solveIssue orchestrates branch, agent edit, pytest, push and dr
   assert.equal(createdPr.base, "main");
   const gitCalls = runCommandImpl.calls.filter((call) => call.bin === "git").map((call) => call.args.join(" "));
   assert.ok(gitCalls.some((line) => line.startsWith("checkout -B nightshift/issue-7")));
+  assert.ok(gitCalls.some((line) => line.startsWith("add -A") && line.includes(":(exclude)checkpoints")));
   assert.ok(gitCalls.some((line) => line.startsWith("commit -m")));
   assert.ok(gitCalls.some((line) => line.startsWith("push -u origin HEAD:refs/heads/nightshift/issue-7")));
 });
