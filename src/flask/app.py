@@ -369,9 +369,6 @@ class Flask(App):
         to ``None``, which tells the browser to use conditional requests
         instead of a timed cache, which is usually preferable.
 
-        Note this is a duplicate of the same method in the Flask
-        class.
-
         .. versionchanged:: 2.0
             The default configuration is ``None`` instead of 12 hours.
 
@@ -392,9 +389,6 @@ class Flask(App):
         :attr:`static_folder`. A route is automatically registered for
         this view at :attr:`static_url_path` if :attr:`static_folder` is
         set.
-
-        Note this is a duplicate of the same method in the Flask
-        class.
 
         .. versionadded:: 0.5
 
