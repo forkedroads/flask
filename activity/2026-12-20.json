@@ -3,7 +3,7 @@
   "entries": [
     {
       "id": "issue-3",
-      "timestamp": "2026-12-20T23:54:30.796Z",
+      "timestamp": "2026-12-20T23:57:33.202Z",
       "kind": "issue-fix",
       "repo": "forkedroads/flask",
       "number": 3,
@@ -27,11 +27,11 @@
         "codingAgent": "openrouter:nvidia/nemotron-3.5-lightning:free"
       },
       "cost": "$0.00",
-      "summary": "TestStreaming.test_async_view fails with RuntimeError when asgiref is not installed",
+      "summary": "The docstrings for Flask.get_send_file_max_age and Flask.send_static_file in src/flask/app.py, and their Blueprint equivalents in src/flask/blueprints.py, contained the confusing sentence 'Note this is a duplicate of the same method in the Flask class.' Since both methods are defined in their respective classes, this note is redundant and misleading.",
       "verdict": null,
       "draftPrUrl": "https://github.com/forkedroads/flask/pull/7",
       "draftPrNumber": 7,
-      "rootCause": "The test_async_view method in TestStreaming class uses async def view handler but lacks pytest.importorskip(\"asgiref\") guard, unlike tests/test_async.py which has the guard at module level. When client.get().close() triggers WSGI dispatch, Flask's async_to_sync raises RuntimeError because asgiref is missing.",
+      "rootCause": "Four docstring locations across app.py and blueprints.py each included the sentence 'Note this is a duplicate of the same method in the Flask class.' This suggests a subclass duplication that doesn't exist—the methods are natively part of the Flask/Blueprint class definitions.",
       "findingsCount": null,
       "branch": "nightshift/issue-3"
     },
