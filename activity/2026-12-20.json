@@ -3,7 +3,7 @@
   "entries": [
     {
       "id": "pr-1",
-      "timestamp": "2026-12-20T02:36:59Z",
+      "timestamp": "2026-12-20T17:24:25.858Z",
       "kind": "pr-review",
       "repo": "forkedroads/flask",
       "number": 1,
@@ -25,11 +25,15 @@
         "poster": "media/pr-1-review.jpg"
       },
       "models": {
-        "fast": "openrouter:nvidia/nemotron-3.5-lightning:free",
         "codingAgent": "openrouter:nvidia/nemotron-3.5-lightning:free"
       },
       "cost": "$0.00",
-      "summary": "Refactors Flask automatic OPTIONS handling into a dedicated _automatic_options rule. Review approved with minor findings."
+      "summary": "The PR moves automatic OPTIONS response handling from inline dispatch in `dispatch_request` to separate URL routes. It introduces `_static_view` and `_options_view` module-level functions, registers `_automatic_options` as a dedicated endpoint, restructures `add_url_rule` in `sansio/app.py` to add a separate OPTIONS-only rule when `provide_automatic_options` is True, updates the CLI routes command to skip `_automatic_options` and surface OPTIONS methods, and adds corresponding tests. The changes are well-structured and the core logic appears correct, though the routing mechanism represents a behavioral shift from the previous approach.",
+      "draftPrUrl": null,
+      "draftPrNumber": null,
+      "rootCause": null,
+      "findingsCount": 6,
+      "branch": null
     },
     {
       "id": "night-shift-2026-12-20",
