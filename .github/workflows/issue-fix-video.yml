@@ -38,7 +38,7 @@ jobs:
       - name: Install FFmpeg, pytest, OpenCode CLI & Omega CLI
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg
-          pip install -e . pytest
+          pip install -e . pytest asgiref
           npm ci || npm install
           npm install -g @opencode/cli @future-agi/omega
 

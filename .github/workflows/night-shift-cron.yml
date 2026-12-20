@@ -40,7 +40,7 @@ jobs:
       - name: Install FFmpeg, pytest, Omega & Tirion
         run: |
           sudo apt-get update && sudo apt-get install -y ffmpeg
-          pip install -e . pytest
+          pip install -e . pytest asgiref
           npm ci || npm install
           npm install -g @future-agi/omega
           curl -fsSL https://raw.githubusercontent.com/tirioncode/tirion/main/install.sh | sh
