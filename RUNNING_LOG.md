@@ -31,6 +31,11 @@
 
 ## Log
 
+### 2026-12-20 — Live activity sync verified end-to-end
+- Triggered a live `/review-video` run on PR #1 (`50655891062`); pipeline completed and `recordActivity` upserted `activity/2026-12-20.json` on fork `main` via Contents API, then fired `repository_dispatch` (`activity-updated`).
+- Pages workflow run `50656385509` deployed the updated site automatically; verified https://forkedroads.github.io/flask/ home/archive/videos/day pages (200) and inline `video/mp4` playback for `morning-briefing-2026-12-20.mp4`.
+- Updated `night-shift-cron.yml` commit step to pull/rebase before push so activity commits from the pipeline don't cause non-fast-forward failures.
+
 ### 2026-12-20 — Daily activity site + GitHub Pages deployed
 - Added `src/activity.mjs`: per-day activity files (`activity/YYYY-MM-DD.json`), upsert per day, local atomic writes, GitHub Contents API sync with conflict retry, and `repository_dispatch` trigger for Pages rebuilds.
 - Wired activity recording into pipeline Step 5 (`src/shift.mjs`) and Night Shift report generation; morning reports/briefings now date-specific (`morning-report-<date>.md`, `morning-briefing-<date>.mp4`) and briefings upload to the `video-previews` release.
