@@ -10,16 +10,16 @@ export const DEFAULT_CONFIG = {
     backend: "omega",
     omegaBin: "omega",
     openrouterBaseUrl: "https://openrouter.ai/api/v1",
-    requestTimeoutMs: 120000,
+    requestTimeoutMs: 180000,
   },
   models: {
     triage: {
-      fast: ["openrouter:nvidia/nemotron-3.5-super-vl:free"],
-      deep: ["openrouter:recursive/flint-v1.1:free"],
-      skeptic: ["openrouter:nvidia/nemotron-3-ultra-550b-a55b:free"],
+      fast: ["openrouter:nvidia/nemotron-3.5-lightning:free"],
+      deep: ["openrouter:nvidia/nemotron-3.5-lightning:free", "openrouter:recursive/flint-v1.1:free"],
+      skeptic: ["openrouter:nvidia/nemotron-3.5-lightning:free", "openrouter:recursive/flint-v1.1:free"],
     },
     codingAgent: ["openrouter/recursive/flint-v1.1:free"],
-    fallback: "openrouter:openrouter/free",
+    fallback: "openrouter:liquid/lfm-3-1.7b:free",
   },
   providers: {
     opencode: {

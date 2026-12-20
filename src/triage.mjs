@@ -143,11 +143,15 @@ function summarizeContextForTriage(context) {
 
 export async function runTriage({ type, context, llm, logger }) {
   const itemBlock = wrapUntrusted(summarizeContextForTriage(context));
+  const typeNote =
+    type === "pr"
+      ? "This is a pull request for read-only automated review. Use 'proceed' for legitimate PRs, even substantial ones; reserve quarantine_slop, wontfix_out_of_scope or escalate_human for spam, nonsense, or clearly out-of-scope items."
+      : "This is an issue. Use 'proceed' only for clear, actionable, well-scoped items; use escalate_human for ambiguous, risky or architectural issues.";
   const screener = await callValidatedJson({
     llm,
     role: "triage.fast",
     system: SCREENER_SYSTEM,
-    user: `Classify this item:\n${itemBlock}`,
+    user: `${typeNote}\n\nClassify this item:\n${itemBlock}`,
     validate: validateScreenerResult,
     logger,
   });

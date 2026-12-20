@@ -31,9 +31,26 @@ export function createOmegaBackend({
         try {
           result = await runCommandImpl(
             config.llm.omegaBin,
-            ["chat", "--backend", "openrouter", "--model", slug, "--json"],
+            [
+              "chat",
+              "--backend",
+              "openrouter",
+              "--model",
+              slug,
+              "--json",
+              "--lean",
+              "--max-turns",
+              "1",
+              "--max-retries",
+              "0",
+              "--no-learning",
+              "--no-memory-blocks",
+              "--no-forge-tools",
+              "--no-learned-skills",
+              "--preaction-deny",
+              prompt,
+            ],
             {
-              input: prompt,
               cwd: workDir,
               env,
               timeoutMs: config.llm.requestTimeoutMs,
@@ -50,7 +67,12 @@ export function createOmegaBackend({
           throw err;
         }
         if (result.code !== 0) {
-          throw classifyCliError(`${result.stderr || ""}\n${result.stdout || ""}`, result.code, model);
+          const diagnostic = `${result.stderr || ""}\n${result.stdout || ""}`
+            .split("\n")
+            .filter((line) => !line.includes("REDUCED (directory trust)"))
+            .join("\n")
+            .trim();
+          throw classifyCliError(diagnostic, result.code, model);
         }
         let receipt;
         try {
