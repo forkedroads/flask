@@ -34,6 +34,10 @@
 
 ## Log
 
+### 2026-12-21 — Landing page added (dark architecture tear-sheet)
+- Added `docs/index.html` in the NightShift repo, modeled on the ToyDrive Dispatch landing page with a dark theme: answer-first hero + metrics, inline orthogonal architecture SVG (Inputs/Mirror Drip → GitHub Actions → 5-Step Pipeline → Services/Outputs → Daily Site), 3 operational loops, 5-step pipeline table, safety/honesty boundaries table, reviewer shortcut and source links.
+- Linked it from `README.md`.
+
 ### 2026-12-21 — Demo guide: setup overview + reviewer guide
 - Focused the setup overview on the demo staging flow: Mermaid diagram now shows upstream pool → `mirror-queue.json` → `mirror-drip.yml` (06:00/12:00/18:00 UTC + manual) → `mirror_next.mjs` selection/dedupe → PR/issue creation on fork → dispatched review/fix workflow → comment/video + daily site entry; removed implementation-level nodes/table and replaced with concise setup bullets.
 - Added **Overview: How this is set up** to `DEMO_GUIDE.md` (architecture diagram, provisioned components table, real-vs-synthetic transparency, safety/honesty rules).
