@@ -31,6 +31,14 @@
 
 ## Log
 
+### 2026-12-20/21 — Reporting clarity + video quality fixes
+- Filtered slash-command trigger comments (`/explain-video`, `/review-video`), bot comments and nightshift markers out of issue context so triage/fix prompts no longer treat our own trigger commands as issue content.
+- Video storyboards: truncate titles/bullets at word boundaries (≤74/118 chars), cap bullets at 4 and code snippets at 6 lines, add dense layout mode for text-heavy scenes; triage storyboard rewritten with concise evidence/rationale/next-step bullets.
+- Morning report/briefing: fixed mutually-exclusive outcome classification (issue escalated is never also counted as fixed); split report into Pull Requests and Issues sections with explicit outcome labels (Fix attempted — completed/failed gate vs Escalated to human — no fix attempted vs Refused — no fix attempted).
+- Site: day pages now split into **Pull Requests**, **Issue Fixes Attempted**, **Issues Escalated or Refused — No Fix Attempted**, and **Night Shift** sections; explicit outcome badges on cards; home/archive stats distinguish PRs, fixes completed/failed, escalated, refused; morning report labelled historical shift snapshot.
+- Workflows: added `asgiref` to `pip install` for issue/night-shift workflows so Flask async tests pass; regenerated issue #2/#3 comments/videos/Draft PRs #6/#7 correctly; created issue #8 (architectural cookie policy) → escalated with concise video on day `2026-12-21`.
+- Regenerated `morning-report-2026-12-20.md` and `morning-briefing-2026-12-20.mp4` (uploaded to release); tests 33/33 passing.
+
 ### 2026-12-20 — Live activity sync verified end-to-end
 - Triggered a live `/review-video` run on PR #1 (`50655891062`); pipeline completed and `recordActivity` upserted `activity/2026-12-20.json` on fork `main` via Contents API, then fired `repository_dispatch` (`activity-updated`).
 - Pages workflow run `50656385509` deployed the updated site automatically; verified https://forkedroads.github.io/flask/ home/archive/videos/day pages (200) and inline `video/mp4` playback for `morning-briefing-2026-12-20.mp4`.
