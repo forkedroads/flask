@@ -1,23 +1,9 @@
 {
   "runId": "night-shift-state",
-  "shiftId": "shift-2026-12-21T16",
-  "startedAt": "2026-12-21T16:12:47.982Z",
-  "updatedAt": "2026-12-21T18:55:36.331Z",
-  "fixesUsed": 1,
+  "shiftId": "shift-2026-12-21T23",
+  "startedAt": "2026-12-21T23:16:00.320Z",
+  "updatedAt": "2026-12-21T23:16:00.320Z",
+  "fixesUsed": 0,
   "maxFixesPerShift": 2,
-  "processed": [
-    {
-      "type": "issue",
-      "number": 12,
-      "title": "Add nested-key example to Config.from_prefixed_env docs",
-      "url": "https://github.com/forkedroads/flask/issues/12",
-      "status": "completed",
-      "decision": "proceed",
-      "risk": "low",
-      "draftPrUrl": "https://github.com/forkedroads/flask/pull/13",
-      "videoUrl": "https://github.com/forkedroads/flask/releases/download/video-previews/issue-12-fix-overview.mp4",
-      "commentUrl": "https://github.com/forkedroads/flask/issues/12#issuecomment-7923096129",
-      "processedAt": "2026-12-21T18:55:36.331Z"
-    }
-  ]
+  "processed": []
 }
