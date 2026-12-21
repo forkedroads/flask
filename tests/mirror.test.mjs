@@ -71,6 +71,8 @@ test("mirror: runMirror stops after endDate and dry-run picks expected items", a
     if (url.includes("/pulls?")) return jsonResponse([]);
     throw new Error(`unexpected fetch ${url}`);
   };
+  const queue = loadQueue("mirror-queue.json");
+  const firstTwoPrs = queue.items.filter((item) => item.kind === "pr").slice(0, 2);
   const result = await runMirror({
     queuePath: "mirror-queue.json",
     kind: "pr",
@@ -83,7 +85,7 @@ test("mirror: runMirror stops after endDate and dry-run picks expected items", a
     logger: { info() {} },
   });
   assert.equal(result.ended, false);
-  assert.deepEqual(result.mirrored.map((item) => item.id), ["pr-5660", "pr-5665"]);
+  assert.deepEqual(result.mirrored.map((item) => item.id), firstTwoPrs.map((item) => item.id));
 });
 
 test("mirror: mirrorItem creates synthetic issue and PR with markers", async () => {
@@ -128,10 +130,10 @@ test("mirror: mirrorItem creates synthetic issue and PR with markers", async () 
   });
   assert.equal(pr.number, 7);
   assert.equal(gitCalls[0][0], "fetch");
-  assert.match(gitCalls[0][3], /pull\/5660\/head:demo-pr-5660/);
+  assert.match(gitCalls[0][3], new RegExp(`pull/${prItem.upstream}/head:demo-pr-${prItem.upstream}`));
   assert.equal(gitCalls[1][0], "push");
-  assert.equal(prCalls[0].body.head, "demo-pr-5660");
-  assert.match(prCalls[0].body.body, /<!-- nightshift-mirror: pr-5660 -->/);
+  assert.equal(prCalls[0].body.head, `demo-pr-${prItem.upstream}`);
+  assert.match(prCalls[0].body.body, new RegExp(`<!-- nightshift-mirror: ${prItem.id} -->`));
 });
 
 test("mirror: runMirror creates item and dispatches pipeline event", async () => {
