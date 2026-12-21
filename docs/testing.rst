@@ -199,6 +199,23 @@ which records the request that produced that response.
         assert response.request.path == "/index"
 
 
+.. code-block:: python
+
+    def test_redirect_example(client):
+        # By default, redirects are not followed.
+        response = client.get("/redirect")
+        # The response is the redirect itself (3xx status code).
+        assert response.status_code >= 300 and response.status_code < 400
+
+        # Passing follow_redirects=True will follow the redirect chain.
+        response = client.get("/redirect", follow_redirects=True)
+        # Check that the redirect was followed.
+        assert len(response.history) == 1
+        # Check that the final destination is the index page.
+        assert response.request.path == "/index"
+
+
+
 Accessing and Modifying the Session
 -----------------------------------
 
