@@ -1,0 +1,178 @@
+{
+  "runId": "omega-issue-15",
+  "type": "issue",
+  "number": 15,
+  "status": "completed",
+  "steps": {
+    "collect": {
+      "status": "done",
+      "output": {
+        "type": "issue",
+        "number": 15,
+        "title": "Document follow_redirects in testing docs",
+        "body": "<!-- nightshift-mirror: issue-doc-testing-follow-redirects -->\n\nAdd a short example to the testing docs showing `client.get('/redirect', follow_redirects=True)` and explaining that redirects are not followed by default.",
+        "labels": [
+          "explain"
+        ],
+        "author": "github-actions[bot]",
+        "htmlUrl": "https://github.com/forkedroads/flask/issues/15",
+        "comments": [],
+        "treeSummary": "dir  .devcontainer\nfile .devcontainer/devcontainer.json\nfile .devcontainer/on-create-command.sh\nfile .editorconfig\nfile .env.example\ndir  .github\ndir  .github/ISSUE_TEMPLATE\nfile .github/ISSUE_TEMPLATE/bug-report.md\nfile .github/ISSUE_TEMPLATE/config.yml\nfile .github/ISSUE_TEMPLATE/feature-request.md\nfile .github/pull_request_template.md\ndir  .github/workflows\nfile .github/workflows/issue-fix-video.yml\nfile .github/workflows/mirror-drip.yml\nfile .github/workflows/night-shift-cron.yml\nfile .github/workflows/pages.yml\nfile .github/workflows/pr-review-video.yml\nfile .gitignore\nfile .pre-commit-config.yaml\nfile .readthedocs.yaml\nfile CHANGES.rst\nfile DEMO_GUIDE.md\nfile HACKATHON.md\nfile LICENSE.txt\nfile README.md\nfile RUNNING_LOG.md\ndir  activity\nfile activity/2026-12-20.json\nfile activity/2026-12-21.json\nfile activity/index.json\ndir  checkpoints\nfile checkpoints/.gitkeep\nfile checkpoints/night-shift-state.json\nfile checkpoints/nightshift-issue-2-shift-2026-12-20T01.json\nfile checkpoints/nightshift-issue-2-shift-2026-12-20T13.json\nfile checkpoints/omega-issue-12.json\nfile checkpoints/omega-night-shift-checkpoint.json\nfile config.mjs\ndir  contracts\nfile contracts/schemas.mjs\ndir  docs\nfile docs/Makefile\ndir  docs/_static\nfile docs/_static/debugger.png\nfile docs/_static/flask-icon.svg\nfile docs/_static/flask-logo.svg\nfile docs/_static/flask-name.svg\nfile docs/_static/pycharm-run-config.png\nfile docs/api.rst\nfile docs/appcontext.rst\nfile docs/async-await.rst\nfile docs/blueprints.rst\nfile docs/changes.rst\nfile docs/cli.rst\nfile docs/conf.py\nfile docs/config.rst\nfile docs/contributing.rst\nfile docs/debugging.rst\ndir  docs/deploying\nfile docs/deploying/apache-httpd.rst\nfile docs/deploying/asgi.rst\nfile docs/deploying/eventlet.rst\nfile docs/deploying/gevent.rst\nfile docs/deploying/gunicorn.rst\nfile docs/deploying/index.rst\nfile docs/deploying/mod_wsgi.rst\nfile docs/deploying/nginx.rst\nfile docs/deploying/proxy_fix.rst\nfile docs/deploying/uwsgi.rst\nfile docs/deploying/waitress.rst\nfile docs/design.rst\nfile docs/errorhandling.rst\nfile docs/extensiondev.rst\nfile docs/extensions.rst\nfile docs/gevent.rst\nfile docs/index.rst\nfile docs/installation.rst\nfile docs/license.rst\nfile docs/lifecycle.rst\nfile docs/logging.rst\nfile docs/make.bat\ndir  docs/patterns\nfile docs/patterns/appdispatch.rst\nfile docs/patterns/appfactories.rst\nfile docs/patterns/caching.rst\nfile docs/patterns/celery.rst\nfile docs/patterns/deferredcallbacks.rst\nfile docs/patterns/favicon.rst\nfile docs/patterns/fileuploads.rst\nfile docs/patterns/flashing.rst\nfile docs/patterns/index.rst\nfile docs/patterns/javascript.rst\nfile docs/patterns/jquery.rst\nfile docs/patterns/lazyloading.rst\nfile docs/patterns/methodoverrides.rst\nfile docs/patterns/mongoengine.rst\nfile docs/patterns/packages.rst\nfile docs/patterns/requestchecksum.rst\nfile docs/patterns/singlepageapplications.rst\nfile docs/patterns/sqlalchemy.rst\n... [259 more entries]"
+      }
+    },
+    "triage": {
+      "status": "done",
+      "output": {
+        "decision": "proceed",
+        "confidence": 0.92,
+        "evidence": [
+          "Issue title clearly describes the task: document follow_redirects in testing docs",
+          "Body provides a specific example and explanation request",
+          "Label 'explain' indicates intent to add explanatory content",
+          "No ambiguous or risky elements present"
+        ],
+        "rationale": "The issue is a straightforward documentation improvement that adds a short example to testing docs, clarifying default redirect behavior. It is well-scoped and actionable.",
+        "risk": "low",
+        "proceed": true,
+        "modelsUsed": {
+          "fast": "openrouter:nvidia/nemotron-3.5-lightning:free",
+          "deep": "openrouter:nvidia/nemotron-3.5-lightning:free",
+          "skeptic": "openrouter:nvidia/nemotron-3.5-lightning:free"
+        },
+        "advocate": {
+          "approve": true,
+          "risk": "low",
+          "reasoning": "The issue requests adding a single, clear documentation example for `follow_redirects` in testing docs. This is a purely editorial change with no code execution, no API alteration, and no behavioral risk. It directly addresses the 'explain' label and provides immediate value to developers. The change is minimal, well-scoped, and follows standard docs improvement practices.",
+          "concerns": []
+        },
+        "skeptic": {
+          "approve": true,
+          "risk": "low",
+          "reasoning": "The issue requests adding a documentation example for `follow_redirects` in testing docs. It is small, clear, and well-scoped—only touching docs, not library logic. There are no API changes, security implications, or behavioral hazards. The example (`client.get('/redirect', follow_redirects=True)`) is standard Flask test client usage, and the change carries essentially zero blast radius.",
+          "concerns": []
+        }
+      }
+    },
+    "agent": {
+      "status": "done",
+      "output": {
+        "problemSummary": "The testing documentation was missing a short example showing `client.get('/redirect', follow_redirects=True)` and explaining that redirects are not followed by default.",
+        "rootCause": "The 'Following Redirects' section in docs/testing.rst had an example with `/logout` but no example with `/redirect` demonstrating the `follow_redirects=True` parameter.",
+        "proposedSolution": "Added a new code example `test_redirect_example` in the 'Following Redirects' section of docs/testing.rst that demonstrates both the default redirect behavior (not followed) and using `follow_redirects=True`.",
+        "risk": "low",
+        "patchApplied": true,
+        "solutionDiff": "diff --git a/docs/testing.rst b/docs/testing.rst\nindex c171abd6..4f0d535b 100644\n--- a/docs/testing.rst\n+++ b/docs/testing.rst\n@@ -199,6 +199,23 @@ which records the request that produced that response.\n         assert response.request.path == \"/index\"\n \n \n+.. code-block:: python\n+\n+    def test_redirect_example(client):\n+        # By default, redirects are not followed.\n+        response = client.get(\"/redirect\")\n+        # The response is the redirect itself (3xx status code).\n+        assert response.status_code >= 300 and response.status_code < 400\n+\n+        # Passing follow_redirects=True will follow the redirect chain.\n+        response = client.get(\"/redirect\", follow_redirects=True)\n+        # Check that the redirect was followed.\n+        assert len(response.history) == 1\n+        # Check that the final destination is the index page.\n+        assert response.request.path == \"/index\"\n+\n+\n+\n Accessing and Modifying the Session\n -----------------------------------\n \n",
+        "testOutput": "........................................................................ [ 14%]\n........................................................................ [ 29%]\n........................................................................ [ 43%]\n................................................ss.s.................... [ 58%]\n........................................................................ [ 72%]\n........................................................................ [ 87%]\n..............................................................           [100%]\n491 passed, 3 skipped in 1.22s",
+        "testPassed": true,
+        "draftPrUrl": "https://github.com/forkedroads/flask/pull/16",
+        "draftPrNumber": 16,
+        "branch": "nightshift/issue-15",
+        "storyboard": [
+          {
+            "title": "Add follow_redirects example to testing docs",
+            "badge": "doc",
+            "durationSec": 8,
+            "bullets": [
+              "Read the 'Following Redirects' section in docs/testing.rst",
+              "Added test_redirect_example showing client.get('/redirect', follow_redirects=True)",
+              "Explained that redirects are not followed by default"
+            ],
+            "codeSnippet": ".. code-block:: python\n\n    def test_redirect_example(client):\n        # By default, redirects are not followed.\n        response = client.get(\"/redirect\")\n        # The response is the redirect itself (3xx status code).\n        assert response.status_code >= 300 and response.status_code < 400\n\n        # Passing follow_redirects=True will follow the redirect chain.\n        response = client.get(\"/redirect\", follow_redirects=True)\n        # Check that the redirect was followed.\n        assert len(response.history) == 1\n        # Check that the final destination is the index page.\n        assert response.request.path == \"/index\""
+          },
+          {
+            "title": "Verify the edit was applied correctly",
+            "badge": "check",
+            "durationSec": 6,
+            "bullets": [
+              "Confirmed new example appears after test_logout_redirect",
+              "Example shows default redirect behavior and follow_redirects=True",
+              "Section remains well-formatted within testing.rst"
+            ]
+          },
+          {
+            "title": "Review existing follow_redirects tests",
+            "badge": "test",
+            "durationSec": 8,
+            "bullets": [
+              "Existing tests in test_testing.py, test_basic.py use follow_redirects=True",
+              "No code changes needed - documentation change only",
+              "New example follows established documentation patterns"
+            ]
+          },
+          {
+            "title": "Task complete - documentation updated",
+            "badge": "done",
+            "durationSec": 8,
+            "bullets": [
+              "Issue resolved: follow_redirects example added to testing docs",
+              "Explains redirects not followed by default",
+              "Provides client.get('/redirect', follow_redirects=True) example"
+            ]
+          }
+        ],
+        "modelsUsed": {
+          "codingAgent": "openrouter:nvidia/nemotron-3.5-lightning:free"
+        }
+      }
+    },
+    "gate": {
+      "status": "done",
+      "output": {
+        "gate": {
+          "status": "passed",
+          "gateStatus": "OK",
+          "conditions": [
+            {
+              "status": "OK",
+              "metricKey": "new_reliability_rating",
+              "comparator": "GT",
+              "periodIndex": 1,
+              "errorThreshold": "1",
+              "actualValue": "1"
+            },
+            {
+              "status": "OK",
+              "metricKey": "new_security_rating",
+              "comparator": "GT",
+              "periodIndex": 1,
+              "errorThreshold": "1",
+              "actualValue": "1"
+            },
+            {
+              "status": "OK",
+              "metricKey": "new_maintainability_rating",
+              "comparator": "GT",
+              "periodIndex": 1,
+              "errorThreshold": "1",
+              "actualValue": "1"
+            },
+            {
+              "status": "OK",
+              "metricKey": "new_security_hotspots_reviewed",
+              "comparator": "LT",
+              "periodIndex": 1,
+              "errorThreshold": "100",
+              "actualValue": "100.0"
+            }
+          ],
+          "polls": 4
+        },
+        "retryAttempted": false,
+        "finalized": true,
+        "outcome": "completed"
+      }
+    },
+    "publish": {
+      "status": "done",
+      "output": {
+        "videoPath": "/home/runner/work/flask/flask/reports/issue-fix-overview.mp4",
+        "videoAssetName": "issue-15-fix-overview.mp4",
+        "videoUrl": "https://github.com/forkedroads/flask/releases/download/video-previews/issue-15-fix-overview.mp4",
+        "commentId": 7930909694,
+        "commentUrl": "https://github.com/forkedroads/flask/issues/15#issuecomment-7930909694"
+      }
+    }
+  },
+  "startedAt": "2026-12-21T23:52:58.733Z",
+  "updatedAt": "2026-12-21T23:55:58.377Z"
+}

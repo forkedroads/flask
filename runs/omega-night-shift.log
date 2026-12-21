@@ -150,3 +150,57 @@ The PR fixes the documen
 [2026-12-21T23:16:15.662Z] [OMEGA] checkpoint after_superstep superstep=8 completed=[input, scan, collect, triage, route, fix, verify, report, final] next=[]
 [2026-12-21T23:16:15.663Z] [OMEGA] checkpoint finished superstep=8 completed=[input, scan, collect, triage, route, fix, verify, report, final] next=[]
 [2026-12-21T23:16:15.664Z] [OMEGA] workflow finished status=succeeded run=workflow_run_7f3edf4e-675f-41fe-9b29-5277c9edf216
+[2026-12-21T23:52:58.419Z] [OMEGA] run mode=issue issue=15 date=2026-12-21 model=openrouter:nvidia/nemotron-3.5-lightning:free
+[2026-12-21T23:52:58.422Z] [OMEGA] workflow started id=nightshift-omega-team run=workflow_run_43d96f4b-b8d0-45f9-bf23-731bb73fea32
+[2026-12-21T23:52:58.423Z] [OMEGA] superstep 0 nodes=[input]
+[2026-12-21T23:52:58.423Z] [OMEGA] step input started (input)
+[2026-12-21T23:52:58.425Z] [OMEGA] step input succeeded
+[2026-12-21T23:52:58.426Z] [OMEGA] checkpoint after_superstep superstep=0 completed=[input] next=[scan]
+[2026-12-21T23:52:58.426Z] [OMEGA] superstep 1 nodes=[scan]
+[2026-12-21T23:52:58.426Z] [OMEGA] step scan started (tool)
+[2026-12-21T23:52:58.731Z] [OMEGA] step scan succeeded
+[2026-12-21T23:52:58.732Z] [OMEGA] checkpoint after_superstep superstep=1 completed=[input, scan] next=[collect]
+[2026-12-21T23:52:58.732Z] [OMEGA] superstep 2 nodes=[collect]
+[2026-12-21T23:52:58.732Z] [OMEGA] step collect started (tool)
+[2026-12-21T23:52:59.698Z] [OMEGA] step collect succeeded
+[2026-12-21T23:52:59.699Z] [OMEGA] checkpoint after_superstep superstep=2 completed=[input, scan, collect] next=[triage]
+[2026-12-21T23:52:59.699Z] [OMEGA] superstep 3 nodes=[triage]
+[2026-12-21T23:52:59.699Z] [OMEGA] step triage started (agent)
+[2026-12-21T23:53:25.836Z] [OMEGA] step triage succeeded attempts=1 :: Decision: proceed with documenting follow_redirects in the testing docs.
+[2026-12-21T23:53:25.836Z] [OMEGA] checkpoint after_superstep superstep=3 completed=[input, scan, collect, triage] next=[route]
+[2026-12-21T23:53:25.837Z] [OMEGA] superstep 4 nodes=[route]
+[2026-12-21T23:53:25.837Z] [OMEGA] step route started (tool)
+[2026-12-21T23:53:25.837Z] [OMEGA] step route succeeded
+[2026-12-21T23:53:25.838Z] [OMEGA] checkpoint after_superstep superstep=4 completed=[input, scan, collect, triage, route] next=[fix]
+[2026-12-21T23:53:25.838Z] [OMEGA] superstep 5 nodes=[fix]
+[2026-12-21T23:53:25.838Z] [OMEGA] step fix started (agent)
+[2026-12-21T23:55:01.701Z] [OMEGA] step fix succeeded attempts=1 :: The issue #15 has been processed by Tirion. A Draft PR was created with the following details:
+
+- **Draft PR URL:** https://github.com/forkedroads/flask/pull/16  
+- **Branch:** `nightshift/issue-15`  
+- **Test result:** All tests passed (`t
+[2026-12-21T23:55:01.702Z] [OMEGA] checkpoint after_superstep superstep=5 completed=[input, scan, collect, triage, route, fix] next=[verify]
+[2026-12-21T23:55:01.703Z] [OMEGA] superstep 6 nodes=[verify]
+[2026-12-21T23:55:01.703Z] [OMEGA] step verify started (agent)
+[2026-12-21T23:55:35.869Z] [OMEGA] step verify succeeded attempts=1 :: The verification for issue #15 is complete.  
+- **Status:** passed  
+- **Gate Status:** OK
+[2026-12-21T23:55:35.869Z] [OMEGA] checkpoint after_superstep superstep=6 completed=[input, scan, collect, triage, route, fix, verify] next=[report]
+[2026-12-21T23:55:35.870Z] [OMEGA] superstep 7 nodes=[report]
+[2026-12-21T23:55:35.870Z] [OMEGA] step report started (agent)
+[2026-12-21T23:56:00.193Z] [OMEGA] step report succeeded attempts=1 :: **Result for issue #15**  
+- **Decision:** proceed  
+- **Status:** completed (gate passed)  
+- **Draft PR:** [#16](https://github.com/forkedroads/flask/pull/16) (linked from the triage output)  
+- **Human attention:** none required – the ga
+[2026-12-21T23:56:00.194Z] [OMEGA] checkpoint after_superstep superstep=7 completed=[input, scan, collect, triage, route, fix, verify, report] next=[final]
+[2026-12-21T23:56:00.194Z] [OMEGA] superstep 8 nodes=[final]
+[2026-12-21T23:56:00.194Z] [OMEGA] step final started (output)
+[2026-12-21T23:56:00.195Z] [OMEGA] step final succeeded :: **Result for issue #15**  
+- **Decision:** proceed  
+- **Status:** completed (gate passed)  
+- **Draft PR:** [#16](https://github.com/forkedroads/flask/pull/16) (linked from the triage output)  
+- **Human attention:** none required – the ga
+[2026-12-21T23:56:00.195Z] [OMEGA] checkpoint after_superstep superstep=8 completed=[input, scan, collect, triage, route, fix, verify, report, final] next=[]
+[2026-12-21T23:56:00.196Z] [OMEGA] checkpoint finished superstep=8 completed=[input, scan, collect, triage, route, fix, verify, report, final] next=[]
+[2026-12-21T23:56:00.197Z] [OMEGA] workflow finished status=succeeded run=workflow_run_43d96f4b-b8d0-45f9-bf23-731bb73fea32

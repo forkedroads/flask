@@ -2,8 +2,22 @@
   "runId": "night-shift-state",
   "shiftId": "shift-2026-12-21T23",
   "startedAt": "2026-12-21T23:16:00.320Z",
-  "updatedAt": "2026-12-21T23:16:00.320Z",
+  "updatedAt": "2026-12-21T23:55:58.378Z",
   "fixesUsed": 0,
   "maxFixesPerShift": 2,
-  "processed": []
+  "processed": [
+    {
+      "type": "issue",
+      "number": 15,
+      "title": "Document follow_redirects in testing docs",
+      "url": "https://github.com/forkedroads/flask/issues/15",
+      "status": "completed",
+      "decision": "proceed",
+      "risk": "low",
+      "draftPrUrl": "https://github.com/forkedroads/flask/pull/16",
+      "videoUrl": "https://github.com/forkedroads/flask/releases/download/video-previews/issue-15-fix-overview.mp4",
+      "commentUrl": "https://github.com/forkedroads/flask/issues/15#issuecomment-7930909694",
+      "processedAt": "2026-12-21T23:55:58.378Z"
+    }
+  ]
 }

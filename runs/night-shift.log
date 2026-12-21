@@ -100,3 +100,31 @@
 [2026-12-21T23:16:15.664Z] [INFO] [OMEGA] checkpoint superstep=8 completed=[input,scan,collect,triage,route,fix,verify,report,final] next=[]
 [2026-12-21T23:16:15.664Z] [INFO] [OMEGA] finished run=workflow_run_7f3edf4e-675f-41fe-9b29-5277c9edf216
 [2026-12-21T23:16:15.665Z] [INFO] Omega Night Shift workflow finished successfully (tick).
+[2026-12-21T23:52:58.422Z] [INFO] [OMEGA] workflow started run=workflow_run_43d96f4b-b8d0-45f9-bf23-731bb73fea32
+[2026-12-21T23:52:58.425Z] [INFO] [OMEGA] step input succeeded
+[2026-12-21T23:52:58.426Z] [INFO] [OMEGA] checkpoint superstep=0 completed=[input] next=[scan]
+[2026-12-21T23:52:58.731Z] [INFO] [OMEGA] step scan succeeded
+[2026-12-21T23:52:58.732Z] [INFO] [OMEGA] checkpoint superstep=1 completed=[input,scan] next=[collect]
+[2026-12-21T23:52:58.733Z] [INFO] Step 1: collecting context...
+[2026-12-21T23:52:59.698Z] [INFO] [OMEGA] step collect succeeded
+[2026-12-21T23:52:59.699Z] [INFO] [OMEGA] checkpoint superstep=2 completed=[input,scan,collect] next=[triage]
+[2026-12-21T23:53:00.899Z] [INFO] Step 2: triaging item...
+[2026-12-21T23:53:25.836Z] [INFO] [OMEGA] step triage succeeded
+[2026-12-21T23:53:25.837Z] [INFO] [OMEGA] checkpoint superstep=3 completed=[input,scan,collect,triage] next=[route]
+[2026-12-21T23:53:25.838Z] [INFO] [OMEGA] step route succeeded
+[2026-12-21T23:53:25.838Z] [INFO] [OMEGA] checkpoint superstep=4 completed=[input,scan,collect,triage,route] next=[fix]
+[2026-12-21T23:53:26.325Z] [INFO] Step 3: running coding agent provider 'tirion'...
+[2026-12-21T23:55:01.701Z] [INFO] [OMEGA] step fix succeeded
+[2026-12-21T23:55:01.702Z] [INFO] [OMEGA] checkpoint superstep=5 completed=[input,scan,collect,triage,route,fix] next=[verify]
+[2026-12-21T23:55:35.869Z] [INFO] [OMEGA] step verify succeeded
+[2026-12-21T23:55:35.870Z] [INFO] [OMEGA] checkpoint superstep=6 completed=[input,scan,collect,triage,route,fix,verify] next=[report]
+[2026-12-21T23:55:37.724Z] [INFO] Step 5: rendering HyperFrames video and publishing comment...
+[2026-12-21T23:55:56.298Z] [INFO] Creating new comment on #15.
+[2026-12-21T23:55:58.178Z] [INFO] Recorded activity 'issue-15' for 2026-12-21 (synced to forkedroads/flask main).
+[2026-12-21T23:56:00.193Z] [INFO] [OMEGA] step report succeeded
+[2026-12-21T23:56:00.194Z] [INFO] [OMEGA] checkpoint superstep=7 completed=[input,scan,collect,triage,route,fix,verify,report] next=[final]
+[2026-12-21T23:56:00.195Z] [INFO] [OMEGA] step final succeeded
+[2026-12-21T23:56:00.196Z] [INFO] [OMEGA] checkpoint superstep=8 completed=[input,scan,collect,triage,route,fix,verify,report,final] next=[]
+[2026-12-21T23:56:00.197Z] [INFO] [OMEGA] checkpoint superstep=8 completed=[input,scan,collect,triage,route,fix,verify,report,final] next=[]
+[2026-12-21T23:56:00.197Z] [INFO] [OMEGA] finished run=workflow_run_43d96f4b-b8d0-45f9-bf23-731bb73fea32
+[2026-12-21T23:56:00.197Z] [INFO] Omega Night Shift workflow finished successfully (issue #15).
