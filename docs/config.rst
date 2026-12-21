@@ -621,6 +621,12 @@ exist on the parent dict will be initialized to an empty dict.
 
     app.config["MYAPI"]["credentials"]["username"]  # Is "user123"
 
+    $ export FLASK_DATABASE__HOST=localhost
+
+.. code-block:: python
+
+    app.config["DATABASE"]["HOST"]  # Is "localhost"
+
 On Windows, environment variable keys are always uppercase, therefore
 the above example would end up as ``MYAPI__CREDENTIALS__USERNAME``.
 
