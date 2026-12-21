@@ -17,3 +17,5 @@
 [2026-12-20T13:48:04.784Z] [INFO] Updating existing comment 7878367036 on #2.
 [2026-12-20T13:48:05.356Z] [INFO] Run 'nightshift-issue-2-shift-2026-12-20T13' finished with status 'completed'.
 [2026-12-20T13:48:05.356Z] [INFO] Processed issue #2: status=completed
+[2026-12-21T06:37:43.037Z] [INFO] Starting new Night Shift window 'shift-2026-12-21T06'.
+[2026-12-21T06:37:43.419Z] [INFO] Night shift scan found no unprocessed labeled issues.

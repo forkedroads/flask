@@ -1,23 +1,9 @@
 {
   "runId": "night-shift-state",
-  "shiftId": "shift-2026-12-20T13",
-  "startedAt": "2026-12-20T13:47:14.986Z",
-  "updatedAt": "2026-12-20T13:48:05.356Z",
+  "shiftId": "shift-2026-12-21T06",
+  "startedAt": "2026-12-21T06:37:43.037Z",
+  "updatedAt": "2026-12-21T06:37:43.039Z",
   "fixesUsed": 0,
   "maxFixesPerShift": 2,
-  "processed": [
-    {
-      "type": "issue",
-      "number": 2,
-      "title": "[Demo Replay #6146] Add Cloudflare to Flask Hosting Platforms docs?",
-      "url": "https://github.com/forkedroads/flask/issues/2",
-      "status": "completed",
-      "decision": "escalate_human",
-      "risk": "med",
-      "draftPrUrl": null,
-      "videoUrl": "https://github.com/forkedroads/flask/releases/download/video-previews/issue-2-fix-overview.mp4",
-      "commentUrl": "https://github.com/forkedroads/flask/issues/2#issuecomment-7878367036",
-      "processedAt": "2026-12-20T13:48:05.356Z"
-    }
-  ]
+  "processed": []
 }
