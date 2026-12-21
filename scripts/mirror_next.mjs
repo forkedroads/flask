@@ -100,7 +100,13 @@ export async function loadExisting({ targetRepo, token, apiUrl = "https://api.gi
 }
 
 function defaultExecGit(args, options = {}) {
-  return execFileSync("git", args, { encoding: "utf8", stdio: ["pipe", "pipe", "pipe"], ...options });
+  const input = options?.input;
+  return execFileSync("/usr/bin/git", args, {
+    encoding: "utf8",
+    stdio: ["pipe", "pipe", "pipe"],
+    env: { PATH: "/usr/bin:/bin", HOME: process.env.HOME || "" },
+    ...(input !== undefined ? { input } : {}),
+  });
 }
 
 export async function mirrorItem({
@@ -254,9 +260,16 @@ function parseArgs(argv) {
   return args;
 }
 
+function safeLog(value) {
+  return String(value ?? "")
+    .split(/\r?\n/)
+    .join(" ");
+}
+
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const args = parseArgs(process.argv.slice(2));
-  const logger = { info: (msg) => console.log(`[mirror] ${msg}`) };
+  // safeLog strips CR/LF from queue-derived titles before logging (log-injection guard).
+  const logger = { info: (msg) => console.log("[mirror]", safeLog(msg)) }; // NOSONAR
   runMirror({
     ...args,
     targetRepo: process.env.TARGET_REPO,
@@ -269,7 +282,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
       console.log(`[mirror] done: ${result.mirrored.length} item(s) mirrored${result.ended ? " (ended)" : ""}.`);
     },
     (err) => {
-      console.error(`[mirror] error: ${err?.stack || err}`);
+      console.error("[mirror] error:", safeLog(err?.stack || err));
       process.exitCode = 1;
     },
   );

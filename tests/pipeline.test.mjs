@@ -15,12 +15,15 @@ import {
   toOpenCodeModel,
 } from "../src/config.mjs";
 import { isStepDone, loadCheckpoint, markStep, saveCheckpoint } from "../src/checkpoint.mjs";
+import { collectContext } from "../src/context.mjs";
+import { createOpenRouterBackend } from "../src/llm/backends/openrouter.mjs";
 import { createGatekeeper } from "../src/gatekeeper.mjs";
 import { createGitHubClient } from "../src/github.mjs";
 import { extractJson } from "../src/json.mjs";
 import { createLLM } from "../src/llm/index.mjs";
 import { LLMError } from "../src/llm/errors.mjs";
 import { createLogger } from "../src/logger.mjs";
+import { runCommand } from "../src/process.mjs";
 import { createOpenCodeProvider } from "../src/providers/opencode.mjs";
 import { createTirionProvider } from "../src/providers/tirion.mjs";
 import {
@@ -33,6 +36,7 @@ import {
 } from "../src/publishers/github.mjs";
 import { buildMorningReportMarkdown, generateMorningReport, stateFromActivityDay } from "../src/reporter.mjs";
 import { runMorningBriefing, runNightShiftTick, runPipeline } from "../src/shift.mjs";
+import { runOmegaNightShift } from "../src/omega/night-shift-team.mjs";
 import { runTriage, validateReviewerResult, validateScreenerResult, wrapUntrusted } from "../src/triage.mjs";
 import {
   buildCompositionHtml,
@@ -1392,6 +1396,615 @@ test("shift: runMorningBriefing stops after briefingEndDate", async () => {
   assert.equal(result.skipped, true);
   assert.equal(result.date, "2026-12-29");
   assert.match(logs[0], /skipped/);
+});
+
+function makeFakeOmegaProvider(issueNumber = 7) {
+  const calls = [];
+  function parseToolMessage(message) {
+    if (!message) return null;
+    if (typeof message.content === "object") return message.content;
+    try {
+      return JSON.parse(message.content);
+    } catch {
+      return null;
+    }
+  }
+  return {
+    calls,
+    provider: {
+      id: "test:model",
+      supports: ["text"],
+      async generate(request) {
+        const agentId = request.agent.id;
+        const toolMessages = request.messages.filter((message) => message.role === "tool");
+        const lastTool = parseToolMessage(toolMessages.at(-1));
+        calls.push({ agentId, toolMessages: toolMessages.length });
+        if (agentId === "triage-agent") {
+          if (!lastTool) {
+            return { content: "", toolCalls: [{ id: "t1", name: "triage_issue", arguments: { issueNumber } }] };
+          }
+          return { content: `Triage decision: ${lastTool.decision}.` };
+        }
+        if (agentId === "fixer-agent") {
+          if (!lastTool) {
+            return { content: "", toolCalls: [{ id: "f1", name: "solve_issue_with_tirion", arguments: { issueNumber } }] };
+          }
+          return { content: "Fix attempted." };
+        }
+        if (agentId === "verifier-agent") {
+          if (!lastTool) {
+            return { content: "", toolCalls: [{ id: "g1", name: "check_sonar_gate", arguments: { issueNumber } }] };
+          }
+          if (lastTool.status === "failed" && lastTool.retryAttempted === false) {
+            return {
+              content: "",
+              toolCalls: [
+                {
+                  id: "r1",
+                  name: "retry_issue_with_tirion",
+                  arguments: { issueNumber, feedback: lastTool.failureOutput || "gate failed" },
+                },
+              ],
+            };
+          }
+          if (lastTool.retried === true) {
+            return { content: "", toolCalls: [{ id: "g2", name: "check_sonar_gate", arguments: { issueNumber } }] };
+          }
+          return { content: `Gate ${lastTool.status}.` };
+        }
+        if (agentId === "reporter-agent") {
+          if (!lastTool) {
+            return { content: "", toolCalls: [{ id: "p1", name: "publish_result", arguments: { issueNumber } }] };
+          }
+          return { content: `Published: ${lastTool.status}.` };
+        }
+        return { content: "ok" };
+      },
+    },
+  };
+}
+
+function setupOmegaIssue({
+  issueNumber = 7,
+  triageDecision = "proceed",
+  gates = ["passed"],
+  issues = null,
+  failFirstFixer = false,
+} = {}) {
+  const dir = tmpDir();
+  const config = makeConfig({ TARGET_REPO: "demo-user/flask" }, dir);
+  const logger = makeLogger(config);
+  const calls = { collect: 0, triage: 0, solve: 0, gate: 0, publish: 0, activity: 0 };
+  const github = fakeGithub({
+    async getIssue(number) {
+      return {
+        number,
+        title: "Crash on empty input",
+        html_url: `https://example.test/issues/${number}`,
+        labels: [{ name: "explain" }],
+        user: { login: "tester" },
+        body: "Steps to reproduce...",
+      };
+    },
+    async listOpenIssues() {
+      return issues || [];
+    },
+  });
+  const fakeOmega = makeFakeOmegaProvider(issueNumber);
+  let failFixer = failFirstFixer;
+  const originalGenerate = fakeOmega.provider.generate.bind(fakeOmega.provider);
+  fakeOmega.provider.generate = async (request) => {
+    if (request.agent.id === "fixer-agent" && failFixer) {
+      throw new Error("simulated crash in fixer agent");
+    }
+    return originalGenerate(request);
+  };
+  let gateCall = 0;
+  const deps = {
+    github,
+    collectContext: async () => {
+      calls.collect += 1;
+      return { ...ISSUE_CONTEXT, number: issueNumber, title: "Crash on empty input", htmlUrl: `https://example.test/issues/${issueNumber}` };
+    },
+    runTriage: async () => {
+      calls.triage += 1;
+      if (triageDecision === "proceed") {
+        return { decision: "proceed", proceed: true, confidence: 0.9, evidence: ["ok"], rationale: "ok", risk: "low", modelsUsed: {} };
+      }
+      return {
+        decision: triageDecision,
+        proceed: false,
+        confidence: 0.8,
+        evidence: ["no"],
+        rationale: "no",
+        risk: "low",
+        modelsUsed: {},
+      };
+    },
+    provider: {
+      async reviewPullRequest() {
+        throw new Error("not used");
+      },
+      async solveIssue() {
+        calls.solve += 1;
+        return {
+          ...VALID_FIX,
+          solutionDiff: "+guard",
+          testOutput: "1 passed",
+          testPassed: true,
+          draftPrUrl: "https://example.test/pr/9",
+          draftPrNumber: 9,
+          branch: "nightshift/issue-x",
+        };
+      },
+    },
+    gatekeeper: {
+      check: async () => {
+        calls.gate += 1;
+        const status = gates[Math.min(gateCall, gates.length - 1)];
+        gateCall += 1;
+        return status === "failed"
+          ? { status: "failed", gateStatus: "ERROR", failureOutput: "coverage below threshold" }
+          : { status: "passed", gateStatus: "OK" };
+      },
+    },
+    publishPipelineResult: async () => {
+      calls.publish += 1;
+      return { videoUrl: "https://example.test/video.mp4", commentUrl: "https://example.test/comment/1" };
+    },
+    recordActivity: async () => {
+      calls.activity += 1;
+    },
+    omegaProvider: fakeOmega.provider,
+    omegaModel: "test:model",
+  };
+  return {
+    dir,
+    config,
+    logger,
+    deps,
+    calls,
+    fakeOmega,
+    setFailFixer(value) {
+      failFixer = Boolean(value);
+    },
+    now: () => new Date("2026-12-21T20:00:00.000Z"),
+  };
+}
+
+test("omega team: retries a failed Sonar gate once through the verifier agent", async () => {
+  const setup = setupOmegaIssue({ gates: ["failed", "passed"] });
+  const result = await runOmegaNightShift({
+    config: setup.config,
+    logger: setup.logger,
+    mode: "issue",
+    issueNumber: 7,
+    deps: setup.deps,
+    now: setup.now,
+  });
+  assert.equal(result.status, "succeeded");
+  assert.equal(setup.calls.solve, 2);
+  assert.equal(setup.calls.gate, 2);
+  assert.equal(setup.calls.publish, 1);
+  const stage = JSON.parse(fs.readFileSync(path.join(setup.dir, "checkpoints", "omega-issue-7.json"), "utf8"));
+  assert.equal(stage.retryAttempted, true);
+  assert.equal(stage.status, "completed");
+  assert.equal(stage.steps.gate.output.gate.status, "passed");
+});
+
+test("omega team: triage refusal skips fix and verify agents but still publishes", async () => {
+  const setup = setupOmegaIssue({ triageDecision: "wontfix_out_of_scope" });
+  const result = await runOmegaNightShift({
+    config: setup.config,
+    logger: setup.logger,
+    mode: "issue",
+    issueNumber: 7,
+    deps: setup.deps,
+    now: setup.now,
+  });
+  assert.equal(result.status, "succeeded");
+  assert.equal(setup.calls.solve, 0);
+  assert.equal(setup.calls.gate, 0);
+  assert.equal(setup.calls.publish, 1);
+  assert.ok(!setup.fakeOmega.calls.some((call) => call.agentId === "fixer-agent"));
+  assert.ok(!setup.fakeOmega.calls.some((call) => call.agentId === "verifier-agent"));
+  assert.ok(setup.fakeOmega.calls.some((call) => call.agentId === "reporter-agent"));
+});
+
+test("omega team: scheduled tick picks a labeled issue, updates budget, and idle tick exits cleanly", async () => {
+  const setup = setupOmegaIssue({
+    issueNumber: 7,
+    issues: [{ number: 7, title: "Crash on empty input", html_url: "https://example.test/issues/7" }],
+  });
+  const tick = await runOmegaNightShift({
+    config: setup.config,
+    logger: setup.logger,
+    mode: "tick",
+    deps: setup.deps,
+    now: setup.now,
+  });
+  assert.equal(tick.status, "succeeded");
+  assert.equal(setup.calls.solve, 1);
+  const shiftState = JSON.parse(fs.readFileSync(path.join(setup.dir, "checkpoints", "night-shift-state.json"), "utf8"));
+  assert.equal(shiftState.processed.length, 1);
+  assert.equal(shiftState.fixesUsed, 1);
+
+  const idle = setupOmegaIssue({ issues: [] });
+  const idleResult = await runOmegaNightShift({
+    config: idle.config,
+    logger: idle.logger,
+    mode: "tick",
+    deps: idle.deps,
+    now: idle.now,
+  });
+  assert.equal(idleResult.status, "succeeded");
+  assert.equal(idleResult.output?.content?.status || idleResult.output?.status, "idle");
+  assert.equal(idle.calls.triage, 0);
+  assert.equal(idle.calls.publish, 0);
+  assert.equal(idle.fakeOmega.calls.length, 0);
+});
+
+test("omega team: honors MAX_FIXES_PER_SHIFT budget and records skipped_budget honestly", async () => {
+  const setup = setupOmegaIssue({
+    issues: [{ number: 7, title: "Crash on empty input", html_url: "https://example.test/issues/7" }],
+  });
+  saveCheckpoint(
+    "night-shift-state",
+    {
+      runId: "night-shift-state",
+      shiftId: "shift-2026-12-21T19",
+      startedAt: "2026-12-21T19:00:00.000Z",
+      updatedAt: "2026-12-21T19:00:00.000Z",
+      fixesUsed: 2,
+      maxFixesPerShift: 2,
+      processed: [],
+    },
+    { dir: path.join(setup.dir, "checkpoints") },
+  );
+  const result = await runOmegaNightShift({
+    config: setup.config,
+    logger: setup.logger,
+    mode: "tick",
+    deps: setup.deps,
+    now: setup.now,
+  });
+  assert.equal(result.status, "succeeded");
+  assert.equal(setup.calls.solve, 0);
+  assert.equal(setup.calls.publish, 0);
+  const stage = JSON.parse(fs.readFileSync(path.join(setup.dir, "checkpoints", "omega-issue-7.json"), "utf8"));
+  assert.equal(stage.status, "skipped_budget");
+  assert.equal(stage.steps.agent.status, "skipped");
+  assert.equal(stage.steps.publish.status, "done");
+  const shiftState = JSON.parse(fs.readFileSync(path.join(setup.dir, "checkpoints", "night-shift-state.json"), "utf8"));
+  assert.equal(shiftState.processed[0].status, "skipped_budget");
+  assert.equal(shiftState.fixesUsed, 2);
+});
+
+test("omega team: records a coding-agent error honestly and skips publishing", async () => {
+  const setup = setupOmegaIssue();
+  setup.deps.provider.solveIssue = async () => {
+    throw new Error("tirion failed");
+  };
+  const result = await runOmegaNightShift({
+    config: setup.config,
+    logger: setup.logger,
+    mode: "issue",
+    issueNumber: 7,
+    deps: setup.deps,
+    now: setup.now,
+  });
+  assert.equal(result.status, "succeeded");
+  assert.equal(setup.calls.publish, 0);
+  const stage = JSON.parse(fs.readFileSync(path.join(setup.dir, "checkpoints", "omega-issue-7.json"), "utf8"));
+  assert.equal(stage.steps.agent.status, "error");
+  assert.match(stage.steps.agent.error, /tirion failed/);
+  assert.equal(stage.status, "failed_agent");
+  const shiftState = JSON.parse(fs.readFileSync(path.join(setup.dir, "checkpoints", "night-shift-state.json"), "utf8"));
+  assert.equal(shiftState.processed[0].status, "failed_agent");
+});
+
+test("omega team: resumes from the saved checkpoint without repeating completed steps", async () => {
+  const setup = setupOmegaIssue({ failFirstFixer: true });
+  const checkpointFile = path.join(setup.dir, "checkpoints", "omega-drill-checkpoint.json");
+  const first = await runOmegaNightShift({
+    config: setup.config,
+    logger: setup.logger,
+    mode: "issue",
+    issueNumber: 7,
+    checkpointFile,
+    deps: setup.deps,
+    now: setup.now,
+  });
+  assert.notEqual(first.status, "succeeded");
+  assert.equal(setup.calls.collect, 1);
+  assert.equal(setup.calls.triage, 1);
+  assert.equal(setup.calls.solve, 0);
+  assert.ok(fs.existsSync(checkpointFile));
+  const saved = JSON.parse(fs.readFileSync(checkpointFile, "utf8"));
+  assert.ok(saved.checkpoint.completedNodeIds.includes("triage"));
+  assert.ok(saved.checkpoint.completedNodeIds.includes("route"));
+
+  setup.setFailFixer(false);
+  const resumed = await runOmegaNightShift({
+    config: setup.config,
+    logger: setup.logger,
+    checkpointFile,
+    resume: true,
+    deps: setup.deps,
+    now: setup.now,
+  });
+  assert.equal(resumed.status, "succeeded");
+  assert.equal(setup.calls.collect, 1);
+  assert.equal(setup.calls.triage, 1);
+  assert.equal(setup.calls.solve, 1);
+  assert.equal(setup.calls.publish, 1);
+  const omegaLog = fs.readFileSync(path.join(setup.dir, "runs", "omega-night-shift.log"), "utf8");
+  assert.match(omegaLog, /resume checkpoint=/);
+});
+
+test("omega team: runs issue through triage, Tirion fix, Sonar gate, publish and records checkpoints/logs", async () => {
+  const dir = tmpDir();
+  const config = makeConfig({ TARGET_REPO: "demo-user/flask" }, dir);
+  const logger = makeLogger(config);
+  const github = fakeGithub({
+    async getIssue(number) {
+      return {
+        number,
+        title: "Crash on empty input",
+        html_url: `https://example.test/issues/${number}`,
+        labels: [{ name: "explain" }],
+        user: { login: "tester" },
+        body: "Steps to reproduce...",
+      };
+    },
+  });
+  const calls = { collect: 0, triage: 0, solve: 0, gate: 0, publish: 0, activity: 0 };
+  const fakeOmega = makeFakeOmegaProvider(7);
+  const deps = {
+    github,
+    collectContext: async () => {
+      calls.collect += 1;
+      return { ...ISSUE_CONTEXT, number: 7, title: "Crash on empty input", htmlUrl: "https://example.test/issues/7" };
+    },
+    runTriage: async () => {
+      calls.triage += 1;
+      return {
+        decision: "proceed",
+        proceed: true,
+        confidence: 0.9,
+        evidence: ["ok"],
+        rationale: "ok",
+        risk: "low",
+        modelsUsed: {},
+      };
+    },
+    provider: {
+      async reviewPullRequest() {
+        throw new Error("not used");
+      },
+      async solveIssue() {
+        calls.solve += 1;
+        return {
+          ...VALID_FIX,
+          solutionDiff: "+guard",
+          testOutput: "1 passed",
+          testPassed: true,
+          draftPrUrl: "https://example.test/pr/9",
+          draftPrNumber: 9,
+          branch: "nightshift/issue-7",
+        };
+      },
+    },
+    gatekeeper: {
+      check: async () => {
+        calls.gate += 1;
+        return { status: "passed", gateStatus: "OK" };
+      },
+    },
+    publishPipelineResult: async () => {
+      calls.publish += 1;
+      return { videoUrl: "https://example.test/video.mp4", commentUrl: "https://example.test/comment/1" };
+    },
+    recordActivity: async () => {
+      calls.activity += 1;
+    },
+    omegaProvider: fakeOmega.provider,
+    omegaModel: "test:model",
+  };
+  const now = () => new Date("2026-12-21T20:00:00.000Z");
+  const result = await runOmegaNightShift({
+    config,
+    logger,
+    mode: "issue",
+    issueNumber: 7,
+    deps,
+    now,
+  });
+  assert.equal(result.status, "succeeded");
+  assert.equal(calls.collect, 1);
+  assert.equal(calls.triage, 1);
+  assert.equal(calls.solve, 1);
+  assert.equal(calls.gate, 1);
+  assert.equal(calls.publish, 1);
+  assert.equal(calls.activity, 1);
+  assert.ok(fakeOmega.calls.some((call) => call.agentId === "triage-agent"));
+  assert.ok(fakeOmega.calls.some((call) => call.agentId === "fixer-agent"));
+  assert.ok(fakeOmega.calls.some((call) => call.agentId === "verifier-agent"));
+  assert.ok(fakeOmega.calls.some((call) => call.agentId === "reporter-agent"));
+  const stage = JSON.parse(fs.readFileSync(path.join(dir, "checkpoints", "omega-issue-7.json"), "utf8"));
+  assert.equal(stage.steps.collect.status, "done");
+  assert.equal(stage.steps.triage.status, "done");
+  assert.equal(stage.steps.agent.status, "done");
+  assert.equal(stage.steps.gate.status, "done");
+  assert.equal(stage.steps.publish.status, "done");
+  assert.equal(stage.status, "completed");
+  const shiftState = JSON.parse(fs.readFileSync(path.join(dir, "checkpoints", "night-shift-state.json"), "utf8"));
+  assert.equal(shiftState.processed.length, 1);
+  assert.equal(shiftState.processed[0].number, 7);
+  assert.equal(shiftState.fixesUsed, 0);
+  const omegaLog = fs.readFileSync(path.join(dir, "runs", "omega-night-shift.log"), "utf8");
+  assert.match(omegaLog, /workflow started/);
+  assert.match(omegaLog, /step triage started/);
+  assert.match(omegaLog, /checkpoint/);
+  assert.ok(fs.existsSync(path.join(dir, "checkpoints", "omega-issue-7-checkpoint.json")));
+  assert.ok(fs.existsSync(path.join(dir, "runs", "omega-night-shift-events.jsonl")));
+});
+
+test("context: collects issue and PR context with filtering, truncation, and diff fallback", async () => {
+  const config = makeConfig();
+  config.limits.maxIssueBodyChars = 20;
+  config.limits.maxCommentChars = 30;
+  config.limits.maxFiles = 2;
+  const warnings = [];
+  const logger = { info() {}, warn: (message) => warnings.push(message) };
+  const issueGithub = fakeGithub({
+    async getIssue(number) {
+      return {
+        number,
+        title: "Crash on empty input",
+        body: "x".repeat(100),
+        labels: ["explain", { name: "nightshift" }],
+        user: { login: "alice" },
+        html_url: "https://example.test/issues/7",
+      };
+    },
+    async listIssueComments() {
+      return [
+        { body: "/explain-video", user: { login: "alice", type: "User" } },
+        { body: "bot note", user: { login: "github-actions[bot]", type: "Bot" } },
+        { body: "old comment <!-- nightshift:issue-fix -->", user: { login: "alice", type: "User" } },
+        { body: "Human comment", user: { login: "bob", type: "User" } },
+      ];
+    },
+    async request() {
+      return {
+        tree: [
+          { type: "tree", path: "src" },
+          { type: "blob", path: "src/app.py" },
+          { type: "blob", path: "README.md" },
+        ],
+      };
+    },
+  });
+  const issue = await collectContext({ config, github: issueGithub, type: "issue", number: 7, logger });
+  assert.equal(issue.type, "issue");
+  assert.deepEqual(issue.labels, ["explain", "nightshift"]);
+  assert.match(issue.body, /\[truncated 80 chars\]/);
+  assert.equal(issue.comments.length, 1);
+  assert.equal(issue.comments[0].body, "Human comment");
+  assert.match(issue.treeSummary, /file src\/app\.py/);
+
+  const prGithub = fakeGithub({
+    async getPullRequest(number) {
+      return {
+        number,
+        title: "Fix edge case",
+        body: "Body",
+        user: { login: "carol" },
+        base: { ref: "main" },
+        head: { ref: "feature", sha: "abc123" },
+        html_url: "https://example.test/pull/8",
+        draft: false,
+        changed_files: 1,
+        additions: 3,
+        deletions: 1,
+      };
+    },
+    async listPullRequestFiles() {
+      return [{ filename: "src/app.py", status: "modified", additions: 3, deletions: 1, patch: "@@ -1 +1 @@" }];
+    },
+    async getPullRequestDiff() {
+      throw new Error("diff unavailable");
+    },
+  });
+  const pr = await collectContext({ config, github: prGithub, type: "pr", number: 8, logger });
+  assert.equal(pr.type, "pr");
+  assert.equal(pr.title, "Fix edge case");
+  assert.match(pr.diff, /diff --git a\/src\/app\.py/);
+  assert.equal(pr.files.length, 1);
+  assert.ok(warnings.some((message) => /Could not fetch PR diff/.test(message)));
+  await assert.rejects(() => collectContext({ config, github: prGithub, type: "unknown", number: 1, logger }), /Unsupported item type/);
+});
+
+test("openrouter backend: sends JSON requests, surfaces HTTP errors, and rejects empty content", async () => {
+  const requests = [];
+  const config = makeConfig({ OPENROUTER_API_KEY: "test-openrouter-key" });
+  const okBackend = createOpenRouterBackend({
+    config,
+    fetchImpl: async (url, options) => {
+      requests.push({ url, options });
+      return new Response(JSON.stringify({ choices: [{ message: { content: '{"ok":true}' } }] }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      });
+    },
+  });
+  const content = await okBackend.complete({ model: "openrouter:nvidia/test:free", system: "sys", user: "hello" });
+  assert.equal(content, '{"ok":true}');
+  assert.equal(requests[0].url, "https://openrouter.ai/api/v1/chat/completions");
+  assert.equal(requests[0].options.headers.Authorization, "Bearer test-openrouter-key");
+  const body = JSON.parse(requests[0].options.body);
+  assert.equal(body.model, "nvidia/test:free");
+  assert.deepEqual(body.messages, [
+    { role: "system", content: "sys" },
+    { role: "user", content: "hello" },
+  ]);
+
+  const rateLimited = createOpenRouterBackend({
+    config,
+    fetchImpl: async () => new Response("rate limit", { status: 429 }),
+  });
+  await assert.rejects(
+    () => rateLimited.complete({ model: "openrouter:nvidia/test:free", user: "hello" }),
+    (err) => err instanceof LLMError && err.status === 429 && err.retryable === true,
+  );
+
+  const networkError = createOpenRouterBackend({
+    config,
+    fetchImpl: async () => {
+      throw new Error("network down");
+    },
+  });
+  await assert.rejects(
+    () => networkError.complete({ model: "openrouter:nvidia/test:free", user: "hello" }),
+    /OpenRouter request failed: network down/,
+  );
+
+  const empty = createOpenRouterBackend({
+    config,
+    fetchImpl: async () =>
+      new Response(JSON.stringify({ choices: [{ message: { content: "   " } }] }), {
+        status: 200,
+        headers: { "content-type": "application/json" },
+      }),
+  });
+  await assert.rejects(
+    () => empty.complete({ model: "openrouter:nvidia/test:free", user: "hello" }),
+    /missing message content/,
+  );
+});
+
+test("process: runCommand passes input, captures output, times out, and validates binaries/arguments", async () => {
+  const ok = await runCommand(
+    process.execPath,
+    ["-e", "process.stdin.on('data', (d) => process.stdout.write(d.toString().toUpperCase()))"],
+    { input: "hello", timeoutMs: 5000 },
+  );
+  assert.equal(ok.code, 0);
+  assert.equal(ok.stdout, "HELLO");
+
+  await assert.rejects(() => runCommand("sh", ["-c", "echo hi"]), /not allowed/);
+  await assert.rejects(() => runCommand(process.execPath, ["bad\0arg"]), /NUL byte/);
+  await assert.rejects(() => runCommand(process.execPath, ["-e", "setTimeout(() => {}, 10000)"], { timeoutMs: 50 }), (err) => err.code === "ETIMEDOUT");
+  await assert.rejects(
+    () =>
+      runCommand(process.execPath, ["-e", "0"], {
+        spawnImpl: () => {
+          throw new Error("spawn failed");
+        },
+      }),
+    /spawn failed/,
+  );
 });
 
 test("github client: sends auth headers and handles raw diff and 404 release lookup", async () => {
