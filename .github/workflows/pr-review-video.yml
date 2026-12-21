@@ -5,6 +5,8 @@ on:
     types: [opened, synchronize]
   issue_comment:
     types: [created]
+  repository_dispatch:
+    types: [mirror-pr]
 
 permissions:
   contents: write
@@ -15,7 +17,8 @@ jobs:
   pr-review-video:
     if: >
       github.event_name == 'pull_request' ||
-      (github.event.issue.pull_request && contains(github.event.comment.body, '/review-video'))
+      (github.event_name == 'repository_dispatch' && github.event.action == 'mirror-pr') ||
+      (github.event_name == 'issue_comment' && github.event.issue.pull_request && contains(github.event.comment.body, '/review-video'))
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -48,7 +51,7 @@ jobs:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
           SONAR_ORG: ${{ secrets.SONAR_ORG }}
           SONAR_PROJECT_KEY: ${{ secrets.SONAR_PROJECT_KEY }}
-          PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+          PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number || github.event.client_payload.number }}
         run: |
           node src/shift.mjs run-once --type pr --number "$PR_NUMBER"
 

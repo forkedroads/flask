@@ -64,7 +64,7 @@ export const DEFAULT_CONFIG = {
     intervalMinutes: 45,
     durationHours: 6,
     maxFixesPerShift: 2,
-    scanLabels: ["explain"],
+    scanLabels: ["nightshift"],
     itemsPerTick: 1,
   },
   sonar: {

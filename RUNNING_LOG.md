@@ -10,7 +10,8 @@
 - **Codebase:** `/Users/forkedroads/development/workspace/nightagent` (source of truth)
 - **Fork clone:** `/Users/forkedroads/development/workspace/flask` (`origin` = `forkedroads/flask`, `upstream` = `pallets/flask`, read-only)
 - **Fork:** https://github.com/forkedroads/flask
-- **Tests:** `npm test` → 33/33 passing (`tests/pipeline.test.mjs` + `tests/site.test.mjs`)
+- **Tests:** `npm test` → 38/38 passing (`tests/pipeline.test.mjs` + `tests/site.test.mjs` + `tests/mirror.test.mjs`)
+- **Mirror drip (Dec 20–28):** `mirror-queue.json` (9 upstream PRs + 18 synthetic issues), `scripts/mirror_next.mjs`, `.github/workflows/mirror-drip.yml` (`0 6,12,18 * * *` UTC + manual dispatch, ends 2026-12-28); Night Shift scans `shift.scanLabels=["nightshift"]` so `explain` stays reserved for issue-fix workflow
 - **Daily activity site:** https://forkedroads.github.io/flask/ (GitHub Pages via `.github/workflows/pages.yml`; data in `activity/YYYY-MM-DD.json`; day pages split into Pull Requests / Issue Fixes Attempted / Issues Escalated or Refused — No Fix Attempted / Night Shift / Project Changes / Morning Report snapshot; videos inlined from `video-previews` release at build time as `video/mp4`)
 - **Triage backend in workflows:** `LLM_BACKEND=openrouter` (direct HTTP); Omega CLI backend remains default in config and available behind `src/llm/` seam
 - **Coding agent in workflows:** OpenCode v2 (`@opencode/cli`, `--standalone --auto`) with OpenRouter free models; Tirion configured for Night Shift mode
@@ -32,6 +33,14 @@
 ---
 
 ## Log
+
+### 2026-12-21 — Periodic mirror drip queue (Dec 20–28)
+- Added `mirror-queue.json`: curated mix of 9 real upstream `pallets/flask` PRs (open #5660/#5665 + closed fetchable #6176/#6159/#6154/#6133/#6117/#6135/#6116) and 18 synthetic Flask demo issues covering docs fixes, bug fixes, escalations, out-of-scope requests and slop; `endDate: "2026-12-28"`.
+- Added `scripts/mirror_next.mjs`: dedupe via `<!-- nightshift-mirror: <id> -->` markers and `demo-pr-<N>` branches; mirrors next PR (git fetch upstream pull/N/head + push branch + PR API) or issue (synthetic/upstream via Issues API with label `explain`); dispatches `repository_dispatch` (`mirror-pr` / `mirror-issue`, `client_payload.number`) so GITHUB_TOKEN-created items still trigger pipeline workflows.
+- Added `.github/workflows/mirror-drip.yml`: schedule `0 6,12,18 * * *` UTC (06:00 PR, 12:00 & 18:00 issues) + `workflow_dispatch` (`kind=auto|pr|issue`, `count`), stops after 2026-12-28.
+- Updated `pr-review-video.yml` and `issue-fix-video.yml` to accept `repository_dispatch` events `mirror-pr` / `mirror-issue` with `client_payload.number`.
+- Changed `shift.scanLabels` default from `["explain"]` to `["nightshift"]` to prevent double-processing mirrored issues between issue-fix workflow and Night Shift cron.
+- Added `tests/mirror.test.mjs` (5 tests); `npm test` → 38/38 passing. Updated README/docs HTML/running log.
 
 ### 2026-12-20 — Documentation refresh (README, e2e HTML guide, running log)
 - Rewrote `README.md` for the implemented project: 5-step pipeline table, configuration reference, daily activity site architecture, repository layout, quick start, verified live demo state and notes.
