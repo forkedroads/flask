@@ -2,6 +2,40 @@
   "date": "/2026-12-2",
   "entries": [
     {
+      "id": "issue-12",
+      "timestamp": "2026-12-21T18:55:34.753Z",
+      "kind": "issue-fix",
+      "repo": "forkedroads/flask",
+      "number": 12,
+      "title": "Add nested-key example to Config.from_prefixed_env docs",
+      "url": "https://github.com/forkedroads/flask/issues/12",
+      "status": "completed",
+      "verdict": null,
+      "risk": "low",
+      "decision": "proceed",
+      "gate": {
+        "status": "passed",
+        "gateStatus": "OK"
+      },
+      "draftPrUrl": "https://github.com/forkedroads/flask/pull/13",
+      "draftPrNumber": 13,
+      "commentUrl": "https://github.com/forkedroads/flask/issues/12#issuecomment-7923096129",
+      "video": {
+        "assetName": "issue-12-fix-overview.mp4",
+        "localName": "issue-fix-overview.mp4",
+        "url": "https://github.com/forkedroads/flask/releases/download/video-previews/issue-12-fix-overview.mp4",
+        "poster": "media/issue-12-fix-overview.jpg"
+      },
+      "models": {
+        "codingAgent": "openrouter:nvidia/nemotron-3.5-lightning:free"
+      },
+      "cost": "$0.00",
+      "summary": "The Config.from_prefixed_env docs mentioned double-underscore nesting but lacked an example using FLASK_DATABASE__HOST",
+      "rootCause": "docs/config.rst had a nested key example with FLASK_MYAPI__credentials__username but no example with FLASK_DATABASE__HOST",
+      "findingsCount": null,
+      "branch": "nightshift/issue-12"
+    },
+    {
       "id": "pr-11",
       "timestamp": "2026-12-21T01:48:17.230Z",
       "kind": "pr-review",
