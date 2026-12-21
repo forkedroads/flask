@@ -2,6 +2,40 @@
   "date": "/2026-12-2",
   "entries": [
     {
+      "id": "issue-15",
+      "timestamp": "2026-12-21T23:55:56.846Z",
+      "kind": "issue-fix",
+      "repo": "forkedroads/flask",
+      "number": 15,
+      "title": "Document follow_redirects in testing docs",
+      "url": "https://github.com/forkedroads/flask/issues/15",
+      "status": "completed",
+      "verdict": null,
+      "risk": "low",
+      "decision": "proceed",
+      "gate": {
+        "status": "passed",
+        "gateStatus": "OK"
+      },
+      "draftPrUrl": "https://github.com/forkedroads/flask/pull/16",
+      "draftPrNumber": 16,
+      "commentUrl": "https://github.com/forkedroads/flask/issues/15#issuecomment-7930909694",
+      "video": {
+        "assetName": "issue-15-fix-overview.mp4",
+        "localName": "issue-fix-overview.mp4",
+        "url": "https://github.com/forkedroads/flask/releases/download/video-previews/issue-15-fix-overview.mp4",
+        "poster": "media/issue-15-fix-overview.jpg"
+      },
+      "models": {
+        "codingAgent": "openrouter:nvidia/nemotron-3.5-lightning:free"
+      },
+      "cost": "$0.00",
+      "summary": "The testing documentation was missing a short example showing `client.get('/redirect', follow_redirects=True)` and explaining that redirects are not followed by default.",
+      "rootCause": "The 'Following Redirects' section in docs/testing.rst had an example with `/logout` but no example with `/redirect` demonstrating the `follow_redirects=True` parameter.",
+      "findingsCount": null,
+      "branch": "nightshift/issue-15"
+    },
+    {
       "id": "pr-14",
       "timestamp": "2026-12-21T19:19:20.557Z",
       "kind": "pr-review",
