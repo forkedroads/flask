@@ -35,7 +35,7 @@
 ## Log
 
 ### 2026-12-21 — Demo guide: setup overview + reviewer guide
-- Replaced the ASCII architecture sketch with a high-level GitHub-rendered **Mermaid** flowchart (upstream → mirror drip → Actions → 5-step pipeline → models/gate/video → activity → Pages) and condensed the setup table to keep the overview easy to scan.
+- Focused the setup overview on the demo staging flow: Mermaid diagram now shows upstream pool → `mirror-queue.json` → `mirror-drip.yml` (06:00/12:00/18:00 UTC + manual) → `mirror_next.mjs` selection/dedupe → PR/issue creation on fork → dispatched review/fix workflow → comment/video + daily site entry; removed implementation-level nodes/table and replaced with concise setup bullets.
 - Added **Overview: How this is set up** to `DEMO_GUIDE.md` (architecture diagram, provisioned components table, real-vs-synthetic transparency, safety/honesty rules).
 - Added **For reviewers: what to do** (10–15 minute public review path: inspect code/config/tests, review PR #1 / issues #2/#3/#4/#8/#9 and Draft PRs #5/#6/#7/#10, daily site, Actions logs/artifacts, optional live triggers via Mirror Drip / slash commands / Night Shift report, optional local verification with own `.env`, rules reviewers can verify).
 

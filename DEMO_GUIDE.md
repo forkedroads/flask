@@ -4,41 +4,31 @@ This guide explains how to run and stage the NightShift Unified demo on your per
 
 ---
 
-## Overview: How this is set up
+## Overview: Demo setup (how fresh PRs & issues keep arriving)
 
-**What this project is:** a $0-cost agent pipeline that reviews PRs, triages/fixes issues, renders local HyperFrames videos, enforces a SonarQube quality gate, and publishes a day-by-day GitHub Pages activity site. It runs on a **public fork of `pallets/flask`** (`forkedroads/flask`); upstream `pallets/flask` is only read (PR diff/issue fetch) and never written to.
+The demo runs on the public fork **`forkedroads/flask`**; upstream `pallets/flask` is read-only. A small scheduled job periodically injects fresh demo inputs (PRs/issues) into the fork. Each new item automatically triggers the existing review/fix workflow, which posts a comment + video and adds an entry to the daily activity site.
 
 ```mermaid
-flowchart LR
-    UP["pallets/flask<br/>(read-only)"] --> MIRROR["Mirror Drip<br/>queue of fresh PRs & issues"]
-    MIRROR --> ACTIONS["GitHub Actions<br/>PR review · Issue fix · Night Shift"]
-    ACTIONS --> PIPE["5-Step Pipeline<br/>Context → Triage → Coding Agent → Gate → Video + Publish"]
-    PIPE --> AI["OpenRouter :free models"]
-    PIPE --> SONAR["SonarQube Cloud"]
-    PIPE --> VIDEO["HyperFrames local render"]
-    VIDEO --> OUT["GitHub comments + video release"]
-    PIPE --> ACTIVITY["Daily activity data"]
-    NIGHTSHIFT["Night Shift cron"] --> PIPE
-    NIGHTSHIFT --> REPORTS["Morning report + briefing"] --> ACTIVITY
-    OUT --> ACTIVITY
-    ACTIVITY --> SITE["GitHub Pages<br/>forkedroads.github.io/flask"]
+flowchart TD
+    POOL["Upstream pool<br/>real pallets/flask PRs + curated demo issues"] --> QUEUE["mirror-queue.json<br/>ordered queue: 8 PRs + 18 issues<br/>ends 2026-12-28"]
+    QUEUE --> JOB["mirror-drip.yml<br/>GitHub Actions: 06:00 PR, 12:00 & 18:00 issues UTC<br/>+ manual Run workflow"]
+    JOB --> PICK["mirror_next.mjs<br/>pick next unmirrored item of the kind<br/>(skip markers/branches already on fork)"]
+    PICK -->|"PR item"| PR["Create branch demo-pr-N + PR on fork"]
+    PICK -->|"Issue item"| ISSUE["Create issue on fork<br/>label: explain"]
+    PR --> TRIGGER["Dispatch pipeline workflow"]
+    ISSUE --> TRIGGER
+    TRIGGER --> RESULT["Review/fix runs →<br/>comment + video on PR/issue"]
+    RESULT --> SITE["Daily activity site entry<br/>forkedroads.github.io/flask"]
 ```
 
-**Provisioned once for this submission:**
-
-| Component | Setup |
-| --- | --- |
-| **GitHub fork** | Public fork `forkedroads/flask` with project code, workflows, tests, config, mirror queue, activity data and running log on `main`; upstream `pallets/flask` is read-only. |
-| **Secrets** | GitHub Actions secrets (`OPENROUTER_API_KEY`, `SONAR_TOKEN`, `SONAR_ORG`, `SONAR_PROJECT_KEY`) — encrypted, never visible in repo/logs/site/comments/videos. |
-| **AI models** | OpenRouter `:free` models with fallback chains (`nemotron-3.5-lightning`, `nano-omni`, `flint-v1.1`); OpenCode v2 for PR/issue workflows, Tirion for Night Shift. |
-| **Quality gate** | SonarQube Cloud public project with Automatic Analysis + default “Sonar way” gate. |
-| **Video & site** | HyperFrames renders MP4s locally → uploaded to `video-previews` release; GitHub Pages publishes the daily activity site with inline playable videos. |
-| **Mirror drip** | Curated queue + scheduled/manual workflow injects fresh PRs/issues through Dec 28; issues use label `explain`, Night Shift scans `nightshift`. |
-
-**What is real vs. synthetic (be transparent):**
-- **Real upstream:** PR #1 mirrors `pallets/flask#5918`; drip PRs are real closed upstream PRs (#6153/#6145/#6159/#6117/#6147/#6162/#6142/#6144); issue #2 mirrors upstream `pallets/flask#6146`.
-- **Synthetic demo issues:** #3 (docstring clarification), #4 (`Config.from_file` ENOTDIR bug), #8 (SESSION_COOKIE_SAMESITE policy escalation), #9 (CLI docs from queue) and the remaining queue issues are authored scenarios designed to exercise docs fixes, code fixes, escalations, refusals and slop classification on current Flask `main`.
-- **Safety/honesty:** Draft PRs are never auto-merged; failed gates are recorded as `aborted_gate_failed` / `skipped_no_analysis` and commented honestly; every write goes only to the fork.
+**Setup in short:**
+- **Queue:** `mirror-queue.json` — 8 real closed upstream PRs (diffs apply cleanly to fork `main`, no workflow-file changes) + 18 synthetic Flask issues covering docs fixes, bug fixes, escalations, refusals and slop; `endDate` Dec 28.
+- **Daily job:** `mirror-drip.yml` in the fork's Actions runs 06:00 UTC (PR), 12:00 UTC (issue), 18:00 UTC (issue), and has a manual **Run workflow** button (`kind=auto|pr|issue`, `count`).
+- **Selection/dedupe:** `mirror_next.mjs` walks the queue top-down, skips anything already mirrored (hidden `<!-- nightshift-mirror: id -->` marker or `demo-pr-N` branch), and stops cleanly after Dec 28 or when the queue runs out.
+- **Creation + trigger:** PRs are created by applying the upstream diff onto a `demo-pr-N` branch; issues are created with label `explain`; the script then fires `repository_dispatch` (`mirror-pr` / `mirror-issue`) so the existing `pr-review-video.yml` / `issue-fix-video.yml` run.
+- **On-demand for demo:** Actions → **Mirror Drip (Dec 20-28)** → Run workflow to inject one fresh PR/issue immediately; results appear as a comment/video and a new daily-site entry.
+- **Labels:** mirrored issues use `explain` (issue-fix workflow); Night Shift scans `nightshift` so it doesn't double-process.
+- **Real vs synthetic:** PR #1, the drip PRs and issue #2 are real upstream; issues #3/#4/#8/#9 and the remaining queue issues are authored demo scenarios. Writes only go to the fork; Draft PRs never auto-merge.
 
 ---
 
