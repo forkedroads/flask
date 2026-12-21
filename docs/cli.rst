@@ -146,6 +146,52 @@ context will be active, and the app instance will be imported. ::
 Use :meth:`~Flask.shell_context_processor` to add other automatic imports.
 
 
+.. _routes:
+
+Routes
+~~~~~~
+
+The :func:`routes <cli.routes_command>` command shows all registered routes with
+their endpoints, methods, and URL rules. It is useful for inspecting your
+application's routing configuration.
+
+.. code-block:: console
+
+    $ flask --app hello routes
+     Endpoint           Methods                    Rule
+    ------------------ -------------------------- ------------------------
+    flask.login        GET, POST                  /login
+    flask.logout       GET, POST                  /logout
+    flask.index        GET                        /
+
+By default, ``HEAD`` and ``OPTIONS`` methods are excluded from the output, but
+you can include them with the ``--all-methods`` flag::
+
+    $ flask --app hello routes --all-methods
+     Endpoint           Methods                    Rule
+    ------------------ -------------------------- ------------------------
+    flask.login        GET, POST, HEAD, OPTIONS   /login
+    flask.logout       GET, POST, HEAD, OPTIONS   /logout
+    flask.index        GET, HEAD, OPTIONS         /
+
+Routes can be sorted by various criteria using the ``-s`` / ``--sort`` option.
+The following values are accepted:
+
+* ``endpoint`` - sort by endpoint name (default)
+* ``methods`` - sort by HTTP methods
+* ``domain`` - sort by host/subdomain
+* ``rule`` - sort by URL rule
+* ``match`` - sort by request matching order
+
+.. code-block:: console
+
+    $ flask --app hello routes -s methods
+     Endpoint           Methods                    Rule
+    ------------------ -------------------------- ------------------------
+    flask.index        GET                        /
+    flask.login        GET, POST                  /login
+    flask.logout       GET, POST                  /logout
+
 .. _dotenv:
 
 Environment Variables From dotenv
