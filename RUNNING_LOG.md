@@ -10,26 +10,33 @@
 - **Codebase:** `/Users/forkedroads/development/workspace/nightagent` (source of truth)
 - **Fork clone:** `/Users/forkedroads/development/workspace/flask` (`origin` = `forkedroads/flask`, `upstream` = `pallets/flask`, read-only)
 - **Fork:** https://github.com/forkedroads/flask
-- **Tests:** `npm test` → 32/32 passing
-- **Daily activity site:** https://forkedroads.github.io/flask/ (GitHub Pages via `.github/workflows/pages.yml`; data in `activity/YYYY-MM-DD.json`; videos inlined from `video-previews` release at build time)
+- **Tests:** `npm test` → 33/33 passing (`tests/pipeline.test.mjs` + `tests/site.test.mjs`)
+- **Daily activity site:** https://forkedroads.github.io/flask/ (GitHub Pages via `.github/workflows/pages.yml`; data in `activity/YYYY-MM-DD.json`; day pages split into Pull Requests / Issue Fixes Attempted / Issues Escalated or Refused — No Fix Attempted / Night Shift / Project Changes / Morning Report snapshot; videos inlined from `video-previews` release at build time as `video/mp4`)
 - **Triage backend in workflows:** `LLM_BACKEND=openrouter` (direct HTTP); Omega CLI backend remains default in config and available behind `src/llm/` seam
-- **Coding agent in workflows:** OpenCode v2 (`@opencode/cli`) with OpenRouter free models; Tirion configured for Night Shift mode
+- **Coding agent in workflows:** OpenCode v2 (`@opencode/cli`, `--standalone --auto`) with OpenRouter free models; Tirion configured for Night Shift mode
 - **Verified demo flows:**
   - PR review + video: PR #1 green checks (`pr-review-video` pass, SonarCloud pass, merge state CLEAN) — https://github.com/forkedroads/flask/pull/1
-  - Issue escalation/refusal: issues #2 and #3 — honest triage comment + video, no Draft PR
-  - Issue auto-fix → Draft PR: issue #4 → Draft PR #5 (clean diff: `src/flask/config.py` + `tests/test_config.py`), tests passed, Sonar gate OK
+  - Issue auto-fixes → Draft PRs: issue #4 → Draft PR #5 (`src/flask/config.py` + regression test), issue #2 → Draft PR #6 (Cloudflare docs link), issue #3 → Draft PR #7 (docstring cleanup) — tests passed, Sonar gate OK
+  - Issue escalation (no fix attempted): issue #8 (SESSION_COOKIE_SAMESITE policy change) → `escalate_human`, concise triage video, no Draft PR — recorded on day `2026-12-21`
   - Crash-recovery drill: `PAUSE_FOR_DRILL=1` pause after Step 2 + `resume drill` skips collect/triage
-  - Night Shift tick + morning report: local tick generated `reports/morning-report.md` + `reports/morning-briefing.mp4`
-- **Release assets:** `video-previews` tag on fork contains `pr-1-review.mp4`, `issue-2-fix-overview.mp4`, `issue-3-fix-overview.mp4`, `issue-4-fix-overview.mp4`
+  - Night Shift tick + morning report: dated `reports/morning-report-<date>.md` + `reports/morning-briefing-<date>.mp4` (report storyboard separates PRs, issue fixes, escalations/refusals)
+- **Release assets:** `video-previews` tag on fork contains `pr-1-review.mp4`, `issue-2-fix-overview.mp4`, `issue-3-fix-overview.mp4`, `issue-4-fix-overview.mp4`, `issue-8-fix-overview.mp4`, `morning-briefing-2026-12-20.mp4`
+- **Documentation:** `README.md`, `docs/nightshift-e2e.html`, `PREREQUISITES.md`, `DEMO_GUIDE.md`, `SPEC.md`, and this log
 - **Known caveats:**
   - Fork's Night Shift cron runs every 45 min and commits `checkpoints/ runs/ reports/` to fork `main` (pull/rebase before pushing; disable during clean demo prep if desired)
   - Night Shift with Tirion auto-fix has not been exercised through a full live issue auto-fix (CLI invocation/result parsing verified)
   - SonarQube `main` project status API previously returned `NONE` while PR gate status returns `OK`/`ERROR` correctly; gatekeeper treats `NONE` as `skipped_no_analysis`
-  - OpenRouter free daily quota can be exhausted by retries; workflows now use lean/direct requests with working fallback chains
+  - OpenRouter free daily quota can be exhausted by retries; workflows use lean/direct requests with working fallback chains
+  - Morning reports on the site are historical shift snapshots; later issue/PR runs can supersede outcomes shown there (e.g. #2 was escalated in an early shift snapshot, then later fixed via Draft PR #6). Current outcomes are always in the activity sections above the snapshot.
 
 ---
 
 ## Log
+
+### 2026-12-20 — Documentation refresh (README, e2e HTML guide, running log)
+- Rewrote `README.md` for the implemented project: 5-step pipeline table, configuration reference, daily activity site architecture, repository layout, quick start, verified live demo state and notes.
+- Updated `docs/nightshift-e2e.html` to v1.1: added Walkthrough E (Daily Activity Site: activity recording, Contents API sync + `repository_dispatch`, site generator, inline video delivery via Pages artifact, data example), refreshed models (`nemotron-3.5-lightning`, `nano-omni`, `flint-v1.1`), `LLM_BACKEND=openrouter`, OpenCode v2 flags, Tirion real flags/`final_text`, comment filtering, targeted pytest/clean staging, dated reports, report/video clarity fixes, Pages prerequisites, 33 tests, artifacts/knobs tables and checklist.
+- Updated this running log's Current Status and added this entry.
 
 ### 2026-12-20/21 — Reporting clarity + video quality fixes
 - Filtered slash-command trigger comments (`/explain-video`, `/review-video`), bot comments and nightshift markers out of issue context so triage/fix prompts no longer treat our own trigger commands as issue content.
