@@ -21,3 +21,32 @@
 [2026-12-21T06:37:43.419Z] [INFO] Night shift scan found no unprocessed labeled issues.
 [2026-12-21T16:12:47.982Z] [INFO] Starting new Night Shift window 'shift-2026-12-21T16'.
 [2026-12-21T16:12:48.272Z] [INFO] Night shift scan found no unprocessed labeled issues.
+[2026-12-21T18:47:05.830Z] [INFO] [OMEGA] workflow started run=workflow_run_706b9a0f-34a9-4c6b-b1f1-f05b332528b8
+[2026-12-21T18:47:05.833Z] [INFO] [OMEGA] step input succeeded
+[2026-12-21T18:47:05.834Z] [INFO] [OMEGA] checkpoint superstep=0 completed=[input] next=[scan]
+[2026-12-21T18:47:06.258Z] [INFO] Night shift selected issue #12: Add nested-key example to Config.from_prefixed_env docs
+[2026-12-21T18:47:06.259Z] [INFO] [OMEGA] step scan succeeded
+[2026-12-21T18:47:06.259Z] [INFO] [OMEGA] checkpoint superstep=1 completed=[input,scan] next=[collect]
+[2026-12-21T18:47:06.260Z] [INFO] Step 1: collecting context...
+[2026-12-21T18:47:07.421Z] [INFO] [OMEGA] step collect succeeded
+[2026-12-21T18:47:07.425Z] [INFO] [OMEGA] checkpoint superstep=2 completed=[input,scan,collect] next=[triage]
+[2026-12-21T18:47:08.568Z] [INFO] Step 2: triaging item...
+[2026-12-21T18:48:35.867Z] [INFO] [OMEGA] step triage succeeded
+[2026-12-21T18:48:35.868Z] [INFO] [OMEGA] checkpoint superstep=3 completed=[input,scan,collect,triage] next=[route]
+[2026-12-21T18:48:35.869Z] [INFO] [OMEGA] step route succeeded
+[2026-12-21T18:48:35.870Z] [INFO] [OMEGA] checkpoint superstep=4 completed=[input,scan,collect,triage,route] next=[fix]
+[2026-12-21T18:48:37.168Z] [INFO] Step 3: running coding agent provider 'tirion'...
+[2026-12-21T18:50:14.473Z] [INFO] [OMEGA] step fix succeeded
+[2026-12-21T18:50:14.475Z] [INFO] [OMEGA] checkpoint superstep=5 completed=[input,scan,collect,triage,route,fix] next=[verify]
+[2026-12-21T18:50:50.357Z] [INFO] [OMEGA] step verify succeeded
+[2026-12-21T18:50:50.358Z] [INFO] [OMEGA] checkpoint superstep=6 completed=[input,scan,collect,triage,route,fix,verify] next=[report]
+[2026-12-21T18:50:52.374Z] [INFO] Step 5: rendering HyperFrames video and publishing comment...
+[2026-12-21T18:50:55.240Z] [INFO] Step 5: rendering HyperFrames video and publishing comment...
+[2026-12-21T18:50:58.433Z] [INFO] Step 1: collecting context...
+[2026-12-21T18:51:15.611Z] [INFO] [OMEGA] step report succeeded
+[2026-12-21T18:51:15.612Z] [INFO] [OMEGA] checkpoint superstep=7 completed=[input,scan,collect,triage,route,fix,verify,report] next=[final]
+[2026-12-21T18:51:15.613Z] [INFO] [OMEGA] step final succeeded
+[2026-12-21T18:51:15.614Z] [INFO] [OMEGA] checkpoint superstep=8 completed=[input,scan,collect,triage,route,fix,verify,report,final] next=[]
+[2026-12-21T18:51:15.616Z] [INFO] [OMEGA] checkpoint superstep=8 completed=[input,scan,collect,triage,route,fix,verify,report,final] next=[]
+[2026-12-21T18:51:15.616Z] [INFO] [OMEGA] finished run=workflow_run_706b9a0f-34a9-4c6b-b1f1-f05b332528b8
+[2026-12-21T18:51:15.616Z] [INFO] Omega Night Shift workflow finished successfully (tick).

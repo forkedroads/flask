@@ -1,0 +1,14 @@
+{
+  "runId": "omega-issue-NaN",
+  "type": "issue",
+  "number": null,
+  "status": "running",
+  "steps": {
+    "collect": {
+      "status": "error",
+      "error": "GitHub API GET /repos/forkedroads/flask/issues/NaN failed (404): {\"message\":\"Not Found\",\"documentation_url\":\"https://docs.github.com/rest/issues/issues#get-an-issue\",\"status\":\"404\"}"
+    }
+  },
+  "startedAt": "2026-12-21T18:50:58.433Z",
+  "updatedAt": "2026-12-21T18:50:58.703Z"
+}
