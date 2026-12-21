@@ -58,6 +58,15 @@ async function githubJson(fetchImpl, url, options = {}) {
   return data;
 }
 
+async function githubText(fetchImpl, url, options = {}) {
+  const res = await fetchImpl(url, options);
+  const text = await res.text();
+  if (!res.ok) {
+    throw new Error(`GitHub API ${options.method || "GET"} ${url} failed (${res.status}): ${String(text).slice(0, 300)}`);
+  }
+  return text;
+}
+
 async function fetchAllPages(fetchImpl, baseUrl, token, perPage = 100) {
   const results = [];
   for (let page = 1; page <= 10; page += 1) {
@@ -90,8 +99,8 @@ export async function loadExisting({ targetRepo, token, apiUrl = "https://api.gi
   return { markers, branches, issues, pulls };
 }
 
-function defaultExecGit(args) {
-  return execFileSync("git", args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
+function defaultExecGit(args, options = {}) {
+  return execFileSync("git", args, { encoding: "utf8", stdio: ["pipe", "pipe", "pipe"], ...options });
 }
 
 export async function mirrorItem({
@@ -109,9 +118,16 @@ export async function mirrorItem({
 
   if (item.kind === "pr") {
     const branch = `demo-pr-${item.upstream}`;
-    const upstreamUrl = `https://github.com/${upstreamRepo}.git`;
     logger.info?.(`Mirroring PR ${upstreamRepo}#${item.upstream} -> ${targetRepo}:${branch}`);
-    execGit(["fetch", "--force", upstreamUrl, `pull/${item.upstream}/head:${branch}`]);
+    const patch = await githubText(fetchImpl, `${apiUrl}/repos/${upstreamRepo}/pulls/${item.upstream}`, {
+      headers: { ...githubHeaders(token), Accept: "application/vnd.github.v3.diff" },
+    });
+    if (/^diff --git a\/\.github\/workflows\//m.test(patch)) {
+      throw new Error(`PR #${item.upstream} modifies .github/workflows/*; GITHUB_TOKEN cannot push workflow changes.`);
+    }
+    execGit(["checkout", "-B", branch, "origin/main"]);
+    execGit(["apply", "--index", "-"], { input: patch });
+    execGit(["commit", "-m", `Mirror ${upstreamRepo}#${item.upstream}: ${item.title}`]);
     execGit(["push", "-f", "origin", `${branch}:refs/heads/${branch}`]);
     const pull = await githubJson(fetchImpl, `${apiUrl}/repos/${targetRepo}/pulls`, {
       method: "POST",

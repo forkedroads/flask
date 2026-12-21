@@ -110,13 +110,18 @@ test("mirror: mirrorItem creates synthetic issue and PR with markers", async () 
 
   const prItem = queue.items.find((item) => item.kind === "pr");
   const gitCalls = [];
-  const execGit = (args) => {
-    gitCalls.push(args);
+  const execGit = (args, options = {}) => {
+    gitCalls.push({ args, options });
     return "";
   };
   const prCalls = [];
+  const diffText = `diff --git a/src/flask/ctx.py b/src/flask/ctx.py\n+pass\n`;
   const prFetch = async (url, options = {}) => {
-    prCalls.push({ url, method: options.method || "GET", body: options.body ? JSON.parse(options.body) : null });
+    const method = options.method || "GET";
+    if (method === "GET" && url.includes(`/pulls/${prItem.upstream}`)) {
+      return new Response(diffText, { status: 200 });
+    }
+    prCalls.push({ url, method, body: options.body ? JSON.parse(options.body) : null });
     return jsonResponse({ number: 7, html_url: "https://github.com/demo-user/flask/pull/7" }, 201);
   };
   const pr = await mirrorItem({
@@ -129,9 +134,11 @@ test("mirror: mirrorItem creates synthetic issue and PR with markers", async () 
     logger: { info() {} },
   });
   assert.equal(pr.number, 7);
-  assert.equal(gitCalls[0][0], "fetch");
-  assert.match(gitCalls[0][3], new RegExp(`pull/${prItem.upstream}/head:demo-pr-${prItem.upstream}`));
-  assert.equal(gitCalls[1][0], "push");
+  assert.deepEqual(gitCalls[0].args.slice(0, 2), ["checkout", "-B"]);
+  assert.equal(gitCalls[1].args[0], "apply");
+  assert.equal(gitCalls[1].options.input, diffText);
+  assert.equal(gitCalls[2].args[0], "commit");
+  assert.equal(gitCalls[3].args[0], "push");
   assert.equal(prCalls[0].body.head, `demo-pr-${prItem.upstream}`);
   assert.match(prCalls[0].body.body, new RegExp(`<!-- nightshift-mirror: ${prItem.id} -->`));
 });
