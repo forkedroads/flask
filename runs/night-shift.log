@@ -50,3 +50,29 @@
 [2026-12-21T18:51:15.616Z] [INFO] [OMEGA] checkpoint superstep=8 completed=[input,scan,collect,triage,route,fix,verify,report,final] next=[]
 [2026-12-21T18:51:15.616Z] [INFO] [OMEGA] finished run=workflow_run_706b9a0f-34a9-4c6b-b1f1-f05b332528b8
 [2026-12-21T18:51:15.616Z] [INFO] Omega Night Shift workflow finished successfully (tick).
+[2026-12-21T18:54:39.577Z] [INFO] [OMEGA] workflow started run=workflow_run_3a972582-6795-4d1b-ae30-af5ef26f926e
+[2026-12-21T18:54:39.580Z] [INFO] [OMEGA] step input succeeded
+[2026-12-21T18:54:39.582Z] [INFO] [OMEGA] checkpoint superstep=0 completed=[input] next=[scan]
+[2026-12-21T18:54:40.150Z] [INFO] Night shift selected issue #12: Add nested-key example to Config.from_prefixed_env docs
+[2026-12-21T18:54:40.151Z] [INFO] [OMEGA] step scan succeeded
+[2026-12-21T18:54:40.152Z] [INFO] [OMEGA] checkpoint superstep=1 completed=[input,scan] next=[collect]
+[2026-12-21T18:54:40.154Z] [INFO] [OMEGA] step collect succeeded
+[2026-12-21T18:54:40.155Z] [INFO] [OMEGA] checkpoint superstep=2 completed=[input,scan,collect] next=[triage]
+[2026-12-21T18:54:42.562Z] [INFO] [OMEGA] step triage succeeded
+[2026-12-21T18:54:42.562Z] [INFO] [OMEGA] checkpoint superstep=3 completed=[input,scan,collect,triage] next=[route]
+[2026-12-21T18:54:42.563Z] [INFO] [OMEGA] step route succeeded
+[2026-12-21T18:54:42.564Z] [INFO] [OMEGA] checkpoint superstep=4 completed=[input,scan,collect,triage,route] next=[fix]
+[2026-12-21T18:54:46.925Z] [INFO] [OMEGA] step fix succeeded
+[2026-12-21T18:54:46.926Z] [INFO] [OMEGA] checkpoint superstep=5 completed=[input,scan,collect,triage,route,fix] next=[verify]
+[2026-12-21T18:54:51.254Z] [INFO] [OMEGA] step verify succeeded
+[2026-12-21T18:54:51.255Z] [INFO] [OMEGA] checkpoint superstep=6 completed=[input,scan,collect,triage,route,fix,verify] next=[report]
+[2026-12-21T18:54:57.673Z] [INFO] Step 5: rendering HyperFrames video and publishing comment...
+[2026-12-21T18:55:34.161Z] [INFO] Creating new comment on #12.
+[2026-12-21T18:55:36.136Z] [INFO] Recorded activity 'issue-12' for 2026-12-21 (synced to forkedroads/flask main).
+[2026-12-21T18:55:39.325Z] [INFO] [OMEGA] step report succeeded
+[2026-12-21T18:55:39.326Z] [INFO] [OMEGA] checkpoint superstep=7 completed=[input,scan,collect,triage,route,fix,verify,report] next=[final]
+[2026-12-21T18:55:39.326Z] [INFO] [OMEGA] step final succeeded
+[2026-12-21T18:55:39.327Z] [INFO] [OMEGA] checkpoint superstep=8 completed=[input,scan,collect,triage,route,fix,verify,report,final] next=[]
+[2026-12-21T18:55:39.328Z] [INFO] [OMEGA] checkpoint superstep=8 completed=[input,scan,collect,triage,route,fix,verify,report,final] next=[]
+[2026-12-21T18:55:39.329Z] [INFO] [OMEGA] finished run=workflow_run_3a972582-6795-4d1b-ae30-af5ef26f926e
+[2026-12-21T18:55:39.329Z] [INFO] Omega Night Shift workflow finished successfully (tick).

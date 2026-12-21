@@ -2,7 +2,7 @@
   "runId": "omega-issue-12",
   "type": "issue",
   "number": 12,
-  "status": "running",
+  "status": "completed",
   "steps": {
     "collect": {
       "status": "done",
@@ -158,8 +158,18 @@
         "finalized": true,
         "outcome": "completed"
       }
+    },
+    "publish": {
+      "status": "done",
+      "output": {
+        "videoPath": "/home/runner/work/flask/flask/reports/issue-fix-overview.mp4",
+        "videoAssetName": "issue-12-fix-overview.mp4",
+        "videoUrl": "https://github.com/forkedroads/flask/releases/download/video-previews/issue-12-fix-overview.mp4",
+        "commentId": 7923096129,
+        "commentUrl": "https://github.com/forkedroads/flask/issues/12#issuecomment-7923096129"
+      }
     }
   },
   "startedAt": "2026-12-21T18:47:06.260Z",
-  "updatedAt": "2026-12-21T18:50:48.765Z"
+  "updatedAt": "2026-12-21T18:55:36.330Z"
 }
