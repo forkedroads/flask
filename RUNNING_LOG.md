@@ -34,6 +34,9 @@
 
 ## Log
 
+### 2026-12-21 — Demo guide refreshed
+- Rewrote `DEMO_GUIDE.md` with current live assets/links, pre-demo checklist (fork settings, secrets, Pages, queue reserve, night-shift cron), detailed Mirror Drip Queue explanation + manual injection commands, updated under-3-minute demo pacing (daily site, inline videos, crash drill, morning report), artifact map, and troubleshooting (queued runs, apply conflicts, workflow-file restriction, OpenRouter fallbacks, Sonar NONE, Pages delay, label coordination).
+
 ### 2026-12-21 — Periodic mirror drip queue (Dec 20–28)
 - Added `mirror-queue.json`: curated mix of 8 real upstream `pallets/flask` closed PRs (#6153/#6145/#6159/#6117/#6147/#6162/#6142/#6144 — diffs verified with `git apply --check` against fork `main` and none touch `.github/workflows/*`) and 18 synthetic Flask demo issues covering docs fixes, bug fixes, escalations, out-of-scope requests and slop; `endDate: "2026-12-28"`. (Open upstream PRs #5660/#5665 and closed PRs with conflicting/workflow diffs were dropped.)
 - Added `scripts/mirror_next.mjs`: dedupe via `<!-- nightshift-mirror: <id> -->` markers and `demo-pr-<N>` branches; mirrors next PR (fetch upstream PR diff via API → checkout branch from origin/main → git apply --index → commit → push → PR API; rejects workflow-file diffs) or issue (synthetic/upstream via Issues API with label `explain`); dispatches `repository_dispatch` (`mirror-pr` / `mirror-issue`, `client_payload.number`) so GITHUB_TOKEN-created items still trigger pipeline workflows.
