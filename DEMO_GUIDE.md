@@ -9,61 +9,31 @@ This guide explains how to run and stage the NightShift Unified demo on your per
 **What this project is:** a $0-cost agent pipeline that reviews PRs, triages/fixes issues, renders local HyperFrames videos, enforces a SonarQube quality gate, and publishes a day-by-day GitHub Pages activity site. It runs on a **public fork of `pallets/flask`** (`forkedroads/flask`); upstream `pallets/flask` is only read (PR diff/issue fetch) and never written to.
 
 ```mermaid
-flowchart TD
-    UP["pallets/flask (read-only: PR diffs + issues)"]
-
-    subgraph FORK["forkedroads/flask (public repo)"]
-        Q["mirror-queue.json<br/>8 PRs + 18 issues · ends 2026-12-28"]
-        MD["mirror-drip.yml<br/>06:00 PR · 12:00 issue · 18:00 issue UTC<br/>+ manual workflow_dispatch"]
-        MIR["scripts/mirror_next.mjs<br/>dedupe markers/branches · mirror item"]
-        WF["Pipeline workflows<br/>pr-review-video.yml · issue-fix-video.yml"]
-        NS["night-shift-cron.yml<br/>45-min tick · scan label: nightshift"]
-        PIPE["src/shift.mjs — 5-step pipeline<br/>1 Collect · 2 Triage · 3 Coding agent · 4 Quality gate · 5 Video + publish"]
-        ACT["activity/YYYY-MM-DD.json<br/>upsert per day"]
-        REL["GitHub Release: video-previews<br/>pr-N-review.mp4 · issue-N-fix-overview.mp4 · morning-briefing-date.mp4"]
-        COMMENTS["PR / Issue comments<br/>marked bot comments upserted"]
-        REPORTS["reports/morning-report-date.md<br/>+ morning-briefing-date.mp4"]
-        SITE["pages.yml → GitHub Pages<br/>forkedroads.github.io/flask"]
-    end
-
-    OR["OpenRouter :free models"]
-    SONAR["SonarQube Cloud<br/>Automatic Analysis · Sonar way gate"]
-    HF["HyperFrames local render<br/>lint → check → render"]
-    RUNLOG["RUNNING_LOG.md"]
-
-    Q --> MD --> MIR
-    UP -->|"PR diff / issue content"| MIR
-    MIR -->|"creates PR or issue with marker"| WF
-    MIR -.->|"repository_dispatch: mirror-pr / mirror-issue"| WF
-    WF --> PIPE
-    NS --> PIPE
-    PIPE -->|"triage + coding agent"| OR
-    PIPE -->|"quality gate poll"| SONAR
-    PIPE -->|"Step 5 storyboard"| HF
-    HF -->|"MP4"| REL
-    PIPE -->|"upsert comment"| COMMENTS
-    PIPE --> ACT
-    NS --> REPORTS
-    REPORTS --> REL
-    NS --> ACT
-    ACT -.->|"repository_dispatch: activity-updated"| SITE
-    REL -->|"download MP4s into Pages artifact"| SITE
-    RUNLOG --> SITE
-    REPORTS --> SITE
+flowchart LR
+    UP["pallets/flask<br/>(read-only)"] --> MIRROR["Mirror Drip<br/>queue of fresh PRs & issues"]
+    MIRROR --> ACTIONS["GitHub Actions<br/>PR review · Issue fix · Night Shift"]
+    ACTIONS --> PIPE["5-Step Pipeline<br/>Context → Triage → Coding Agent → Gate → Video + Publish"]
+    PIPE --> AI["OpenRouter :free models"]
+    PIPE --> SONAR["SonarQube Cloud"]
+    PIPE --> VIDEO["HyperFrames local render"]
+    VIDEO --> OUT["GitHub comments + video release"]
+    PIPE --> ACTIVITY["Daily activity data"]
+    NIGHTSHIFT["Night Shift cron"] --> PIPE
+    NIGHTSHIFT --> REPORTS["Morning report + briefing"] --> ACTIVITY
+    OUT --> ACTIVITY
+    ACTIVITY --> SITE["GitHub Pages<br/>forkedroads.github.io/flask"]
 ```
 
 **Provisioned once for this submission:**
 
 | Component | Setup |
 | --- | --- |
-| **GitHub fork** | `pallets/flask` forked to `forkedroads/flask`; upstream workflows removed; project code, workflows, tests, config, queue, activity data and running log committed to `main`. |
-| **Secrets** | Stored as GitHub Actions repository secrets on the fork (`OPENROUTER_API_KEY`, `SONAR_TOKEN`, `SONAR_ORG`, `SONAR_PROJECT_KEY`). Values are encrypted/write-only and never visible in the repo, logs, site, comments or videos. |
-| **OpenRouter** | Free-tier API key; privacy setting allows free endpoints that train on request data; model fallbacks configured in `nightshift.config.json` (`nemotron-3.5-lightning`, `nano-omni`, `flint-v1.1`). |
-| **SonarQube Cloud** | Public project `forkedroads_flask`, default “Sonar way” gate, Automatic Analysis enabled; gatekeeper reads `project_status` for PRs. |
-| **Coding agents** | Workflows use OpenCode v2 (`@opencode/cli`, `--standalone --auto`); Night Shift mode uses Tirion; both return schema-validated JSON (`contracts/schemas.mjs`). Triage uses direct OpenRouter HTTP in workflows (`LLM_BACKEND=openrouter`) with the Omega CLI backend available in config. |
-| **Pages / site** | GitHub Actions Pages (`pages.yml`) builds `_site/` from `activity/` + `RUNNING_LOG.md` + `reports/`; videos are downloaded from the `video-previews` release into the Pages artifact so they play inline (`video/mp4`). |
-| **Mirror drip** | `mirror-queue.json` + `scripts/mirror_next.mjs` + `mirror-drip.yml` inject fresh PRs/issues through Dec 28; mirrored issues use label `explain`, Night Shift scans `nightshift` to avoid double-processing. |
-| **Local tooling** | Node ≥22.19, Python 3.12 + pytest/asgiref, FFmpeg/FFprobe, HyperFrames `0.10.52`, Omega CLI, OpenCode v2, Tirion — installed for local runs/drills; not required for reviewers viewing public artifacts. |
+| **GitHub fork** | Public fork `forkedroads/flask` with project code, workflows, tests, config, mirror queue, activity data and running log on `main`; upstream `pallets/flask` is read-only. |
+| **Secrets** | GitHub Actions secrets (`OPENROUTER_API_KEY`, `SONAR_TOKEN`, `SONAR_ORG`, `SONAR_PROJECT_KEY`) — encrypted, never visible in repo/logs/site/comments/videos. |
+| **AI models** | OpenRouter `:free` models with fallback chains (`nemotron-3.5-lightning`, `nano-omni`, `flint-v1.1`); OpenCode v2 for PR/issue workflows, Tirion for Night Shift. |
+| **Quality gate** | SonarQube Cloud public project with Automatic Analysis + default “Sonar way” gate. |
+| **Video & site** | HyperFrames renders MP4s locally → uploaded to `video-previews` release; GitHub Pages publishes the daily activity site with inline playable videos. |
+| **Mirror drip** | Curated queue + scheduled/manual workflow injects fresh PRs/issues through Dec 28; issues use label `explain`, Night Shift scans `nightshift`. |
 
 **What is real vs. synthetic (be transparent):**
 - **Real upstream:** PR #1 mirrors `pallets/flask#5918`; drip PRs are real closed upstream PRs (#6153/#6145/#6159/#6117/#6147/#6162/#6142/#6144); issue #2 mirrors upstream `pallets/flask#6146`.
