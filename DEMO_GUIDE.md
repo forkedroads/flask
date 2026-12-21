@@ -8,34 +8,48 @@ This guide explains how to run and stage the NightShift Unified demo on your per
 
 **What this project is:** a $0-cost agent pipeline that reviews PRs, triages/fixes issues, renders local HyperFrames videos, enforces a SonarQube quality gate, and publishes a day-by-day GitHub Pages activity site. It runs on a **public fork of `pallets/flask`** (`forkedroads/flask`); upstream `pallets/flask` is only read (PR diff/issue fetch) and never written to.
 
-```text
-                       ┌──────────────────────────────────────────────┐
-                       │            forkedroads/flask (public)        │
-                       │                                              │
-  pallets/flask ──────▶│  GitHub Actions workflows                    │
-  (read-only)          │   ├─ pr-review-video.yml   (PR opened / sync,│
-                       │   │                        /review-video,    │
-                       │   │                        mirror-pr)        │
-                       │   ├─ issue-fix-video.yml   (label explain,   │
-                       │   │                        /explain-video,   │
-                       │   │                        mirror-issue)     │
-                       │   ├─ night-shift-cron.yml  (45-min tick)     │
-                       │   ├─ mirror-drip.yml       (06/12/18 UTC +   │
-                       │   │                        manual dispatch)  │
-                       │   └─ pages.yml             (site deploy)     │
-                       │                                              │
-                       │  src/  contracts/  nightshift.config.json    │
-                       │  scripts/  tests/  mirror-queue.json         │
-                       │  activity/YYYY-MM-DD.json  reports/          │
-                       └───────┬───────────────┬──────────────┬──────┘
-                               │              │              │
-                               ▼              ▼              ▼
-                    OpenRouter :free    SonarQube Cloud   GitHub Pages
-                    models (triage +    (Automatic        forkedroads.github.io/flask
-                    coding agent)       Analysis gate)    (inline videos + day archive)
-                               │
-                               ▼
-                    GitHub Release video-previews (MP4 assets)
+```mermaid
+flowchart TD
+    UP["pallets/flask (read-only: PR diffs + issues)"]
+
+    subgraph FORK["forkedroads/flask (public repo)"]
+        Q["mirror-queue.json<br/>8 PRs + 18 issues · ends 2026-12-28"]
+        MD["mirror-drip.yml<br/>06:00 PR · 12:00 issue · 18:00 issue UTC<br/>+ manual workflow_dispatch"]
+        MIR["scripts/mirror_next.mjs<br/>dedupe markers/branches · mirror item"]
+        WF["Pipeline workflows<br/>pr-review-video.yml · issue-fix-video.yml"]
+        NS["night-shift-cron.yml<br/>45-min tick · scan label: nightshift"]
+        PIPE["src/shift.mjs — 5-step pipeline<br/>1 Collect · 2 Triage · 3 Coding agent · 4 Quality gate · 5 Video + publish"]
+        ACT["activity/YYYY-MM-DD.json<br/>upsert per day"]
+        REL["GitHub Release: video-previews<br/>pr-N-review.mp4 · issue-N-fix-overview.mp4 · morning-briefing-date.mp4"]
+        COMMENTS["PR / Issue comments<br/>marked bot comments upserted"]
+        REPORTS["reports/morning-report-date.md<br/>+ morning-briefing-date.mp4"]
+        SITE["pages.yml → GitHub Pages<br/>forkedroads.github.io/flask"]
+    end
+
+    OR["OpenRouter :free models"]
+    SONAR["SonarQube Cloud<br/>Automatic Analysis · Sonar way gate"]
+    HF["HyperFrames local render<br/>lint → check → render"]
+    RUNLOG["RUNNING_LOG.md"]
+
+    Q --> MD --> MIR
+    UP -->|"PR diff / issue content"| MIR
+    MIR -->|"creates PR or issue with marker"| WF
+    MIR -.->|"repository_dispatch: mirror-pr / mirror-issue"| WF
+    WF --> PIPE
+    NS --> PIPE
+    PIPE -->|"triage + coding agent"| OR
+    PIPE -->|"quality gate poll"| SONAR
+    PIPE -->|"Step 5 storyboard"| HF
+    HF -->|"MP4"| REL
+    PIPE -->|"upsert comment"| COMMENTS
+    PIPE --> ACT
+    NS --> REPORTS
+    REPORTS --> REL
+    NS --> ACT
+    ACT -.->|"repository_dispatch: activity-updated"| SITE
+    REL -->|"download MP4s into Pages artifact"| SITE
+    RUNLOG --> SITE
+    REPORTS --> SITE
 ```
 
 **Provisioned once for this submission:**

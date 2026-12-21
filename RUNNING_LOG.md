@@ -35,6 +35,7 @@
 ## Log
 
 ### 2026-12-21 — Demo guide: setup overview + reviewer guide
+- Replaced the ASCII architecture sketch with a GitHub-rendered **Mermaid** flowchart covering mirror queue, pipeline workflows, Night Shift, OpenRouter, SonarQube, HyperFrames, release assets, activity data, RUNNING_LOG and Pages site.
 - Added **Overview: How this is set up** to `DEMO_GUIDE.md` (architecture diagram, provisioned components table, real-vs-synthetic transparency, safety/honesty rules).
 - Added **For reviewers: what to do** (10–15 minute public review path: inspect code/config/tests, review PR #1 / issues #2/#3/#4/#8/#9 and Draft PRs #5/#6/#7/#10, daily site, Actions logs/artifacts, optional live triggers via Mirror Drip / slash commands / Night Shift report, optional local verification with own `.env`, rules reviewers can verify).
 
