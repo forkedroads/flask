@@ -2,6 +2,40 @@
   "date": "/2026-12-2",
   "entries": [
     {
+      "id": "issue-9",
+      "timestamp": "2026-12-21T00:57:22.962Z",
+      "kind": "issue-fix",
+      "repo": "forkedroads/flask",
+      "number": 9,
+      "title": "Document flask routes --all-methods and --sort options",
+      "url": "https://github.com/forkedroads/flask/issues/9",
+      "status": "completed",
+      "verdict": null,
+      "risk": "low",
+      "decision": "proceed",
+      "gate": {
+        "status": "passed",
+        "gateStatus": "OK"
+      },
+      "draftPrUrl": "https://github.com/forkedroads/flask/pull/10",
+      "draftPrNumber": 10,
+      "commentUrl": "https://github.com/forkedroads/flask/issues/9#issuecomment-7898133638",
+      "video": {
+        "assetName": "issue-9-fix-overview.mp4",
+        "localName": "issue-fix-overview.mp4",
+        "url": "https://github.com/forkedroads/flask/releases/download/video-previews/issue-9-fix-overview.mp4",
+        "poster": "media/issue-9-fix-overview.jpg"
+      },
+      "models": {
+        "codingAgent": "openrouter:nvidia/nemotron-3.5-lightning:free"
+      },
+      "cost": "$0.00",
+      "summary": "The CLI documentation for `flask routes` did not describe the `--all-methods` and `-s/--sort` options.",
+      "rootCause": "The `docs/cli.rst` file was missing a documentation section for the `flask routes` command and its options.",
+      "findingsCount": null,
+      "branch": "nightshift/issue-9"
+    },
+    {
       "id": "issue-8",
       "timestamp": "2026-12-21T00:09:58.621Z",
       "kind": "issue-escalation",
