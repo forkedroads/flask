@@ -4,6 +4,99 @@ This guide explains how to run and stage the NightShift Unified demo on your per
 
 ---
 
+## Overview: How this is set up
+
+**What this project is:** a $0-cost agent pipeline that reviews PRs, triages/fixes issues, renders local HyperFrames videos, enforces a SonarQube quality gate, and publishes a day-by-day GitHub Pages activity site. It runs on a **public fork of `pallets/flask`** (`forkedroads/flask`); upstream `pallets/flask` is only read (PR diff/issue fetch) and never written to.
+
+```text
+                       ┌──────────────────────────────────────────────┐
+                       │            forkedroads/flask (public)        │
+                       │                                              │
+  pallets/flask ──────▶│  GitHub Actions workflows                    │
+  (read-only)          │   ├─ pr-review-video.yml   (PR opened / sync,│
+                       │   │                        /review-video,    │
+                       │   │                        mirror-pr)        │
+                       │   ├─ issue-fix-video.yml   (label explain,   │
+                       │   │                        /explain-video,   │
+                       │   │                        mirror-issue)     │
+                       │   ├─ night-shift-cron.yml  (45-min tick)     │
+                       │   ├─ mirror-drip.yml       (06/12/18 UTC +   │
+                       │   │                        manual dispatch)  │
+                       │   └─ pages.yml             (site deploy)     │
+                       │                                              │
+                       │  src/  contracts/  nightshift.config.json    │
+                       │  scripts/  tests/  mirror-queue.json         │
+                       │  activity/YYYY-MM-DD.json  reports/          │
+                       └───────┬───────────────┬──────────────┬──────┘
+                               │              │              │
+                               ▼              ▼              ▼
+                    OpenRouter :free    SonarQube Cloud   GitHub Pages
+                    models (triage +    (Automatic        forkedroads.github.io/flask
+                    coding agent)       Analysis gate)    (inline videos + day archive)
+                               │
+                               ▼
+                    GitHub Release video-previews (MP4 assets)
+```
+
+**Provisioned once for this submission:**
+
+| Component | Setup |
+| --- | --- |
+| **GitHub fork** | `pallets/flask` forked to `forkedroads/flask`; upstream workflows removed; project code, workflows, tests, config, queue, activity data and running log committed to `main`. |
+| **Secrets** | Stored as GitHub Actions repository secrets on the fork (`OPENROUTER_API_KEY`, `SONAR_TOKEN`, `SONAR_ORG`, `SONAR_PROJECT_KEY`). Values are encrypted/write-only and never visible in the repo, logs, site, comments or videos. |
+| **OpenRouter** | Free-tier API key; privacy setting allows free endpoints that train on request data; model fallbacks configured in `nightshift.config.json` (`nemotron-3.5-lightning`, `nano-omni`, `flint-v1.1`). |
+| **SonarQube Cloud** | Public project `forkedroads_flask`, default “Sonar way” gate, Automatic Analysis enabled; gatekeeper reads `project_status` for PRs. |
+| **Coding agents** | Workflows use OpenCode v2 (`@opencode/cli`, `--standalone --auto`); Night Shift mode uses Tirion; both return schema-validated JSON (`contracts/schemas.mjs`). Triage uses direct OpenRouter HTTP in workflows (`LLM_BACKEND=openrouter`) with the Omega CLI backend available in config. |
+| **Pages / site** | GitHub Actions Pages (`pages.yml`) builds `_site/` from `activity/` + `RUNNING_LOG.md` + `reports/`; videos are downloaded from the `video-previews` release into the Pages artifact so they play inline (`video/mp4`). |
+| **Mirror drip** | `mirror-queue.json` + `scripts/mirror_next.mjs` + `mirror-drip.yml` inject fresh PRs/issues through Dec 28; mirrored issues use label `explain`, Night Shift scans `nightshift` to avoid double-processing. |
+| **Local tooling** | Node ≥22.19, Python 3.12 + pytest/asgiref, FFmpeg/FFprobe, HyperFrames `0.10.52`, Omega CLI, OpenCode v2, Tirion — installed for local runs/drills; not required for reviewers viewing public artifacts. |
+
+**What is real vs. synthetic (be transparent):**
+- **Real upstream:** PR #1 mirrors `pallets/flask#5918`; drip PRs are real closed upstream PRs (#6153/#6145/#6159/#6117/#6147/#6162/#6142/#6144); issue #2 mirrors upstream `pallets/flask#6146`.
+- **Synthetic demo issues:** #3 (docstring clarification), #4 (`Config.from_file` ENOTDIR bug), #8 (SESSION_COOKIE_SAMESITE policy escalation), #9 (CLI docs from queue) and the remaining queue issues are authored scenarios designed to exercise docs fixes, code fixes, escalations, refusals and slop classification on current Flask `main`.
+- **Safety/honesty:** Draft PRs are never auto-merged; failed gates are recorded as `aborted_gate_failed` / `skipped_no_analysis` and commented honestly; every write goes only to the fork.
+
+---
+
+## For reviewers: what to do
+
+You do **not** need any secrets or local setup to review the submission — everything is observable on public GitHub/Pages. A ~10–15 minute review path:
+
+1. **Inspect the implementation** in `forkedroads/flask`:
+   - `src/shift.mjs` (5-step orchestrator), `src/triage.mjs`, `src/llm/`, `src/providers/`, `src/gatekeeper.mjs`, `src/video/hyperframes.mjs`, `src/publishers/github.mjs`, `src/activity.mjs`, `src/site/`
+   - `nightshift.config.json`, `contracts/schemas.mjs`, `mirror-queue.json`, `.github/workflows/*.yml`, `tests/` (38 tests)
+2. **Review the live artifacts:**
+   - **PR review:** open https://github.com/forkedroads/flask/pull/1 → bot comment (verdict/risk/gate/findings), inline video link, green `pr-review-video` + SonarCloud checks.
+   - **Issue auto-fix:** open issue #4 → comment with problem/root cause/solution/test output/Draft PR #5 + video; also #2 → #6, #3 → #7, #9 → #10. Confirm Draft PR diffs are clean and never merged.
+   - **Escalation / refusal:** open issue #8 → `escalate_human` comment + concise video, no Draft PR; check `2026-12-21` day page.
+   - **Daily activity site:** https://forkedroads.github.io/flask/ → home stats, day pages (Pull Requests / Issue Fixes Attempted / Issues Escalated or Refused / Night Shift / Project Changes / Morning Report), archive search, video gallery; verify videos play inline in the browser without downloading.
+3. **Check Actions evidence:**
+   - Actions tab on `forkedroads/flask` → `pr-review-video.yml`, `issue-fix-video.yml`, `night-shift-cron.yml`, `mirror-drip.yml`, `pages.yml`; inspect step logs for model fallback/repair behavior, gate polling, HyperFrames lint/check/render.
+   - Repo files: `runs/night-shift.log`, `checkpoints/`, `reports/morning-report-*.md`, `activity/YYYY-MM-DD.json`, `RUNNING_LOG.md`, `DEMO_GUIDE.md`, `docs/nightshift-e2e.html` (open in browser for full flow diagram).
+4. **Optional live trigger (requires write access to the fork, e.g. organizer/maintainer):**
+   - Actions → **Mirror Drip (Dec 20-28)** → **Run workflow** (`kind=pr|issue|auto`, `count=1`) to inject a fresh item; watch the dispatched pipeline run and new site entry.
+   - Or comment `/review-video` on a PR / `/explain-video` on an issue.
+   - Or trigger **Night Shift Scheduled Tick** with `generate_report=true`.
+5. **Optional local verification (if you clone with your own credentials):**
+   ```bash
+   npm install && npm test        # 38 tests
+   node src/site/build.mjs --out _site
+   PAUSE_FOR_DRILL=1 LLM_BACKEND=openrouter node --env-file=.env \
+     src/shift.mjs run-once --type pr --number 1 --run-id drill
+   node --env-file=.env src/shift.mjs resume drill
+   ```
+   Requires your own `.env` with `TARGET_REPO=forkedroads/flask` (or your fork), `GITHUB_TOKEN`, `OPENROUTER_API_KEY`, `SONAR_TOKEN`, `SONAR_ORG`, `SONAR_PROJECT_KEY`.
+
+**Rules we follow (and reviewers can verify):**
+- No writes to `pallets/flask`; mirror scripts and `src/config.mjs` hard-abort on `pallets/*`.
+- No secrets in repo/site/comments/videos; `.env` and `keys/` are gitignored; only secret names appear in workflow YAML.
+- Total model cost: **$0.00** on OpenRouter `:free` tier; HyperFrames renders locally with FFmpeg (never cloud render).
+- Untrusted PR/issue text is treated as data (`<untrusted_item>` wrapping; prompt-injection instructions ignored).
+- Failure honesty: `aborted_gate_failed`, `skipped_no_analysis`, `escalate_human` and `skipped_budget` are surfaced in comments/site/reports, not hidden.
+- Morning reports are historical shift snapshots; current outcomes are always shown in the activity sections above them.
+
+---
+
 ## 1. Live demo assets already in place
 
 | Asset | Link |

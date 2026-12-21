@@ -34,6 +34,10 @@
 
 ## Log
 
+### 2026-12-21 — Demo guide: setup overview + reviewer guide
+- Added **Overview: How this is set up** to `DEMO_GUIDE.md` (architecture diagram, provisioned components table, real-vs-synthetic transparency, safety/honesty rules).
+- Added **For reviewers: what to do** (10–15 minute public review path: inspect code/config/tests, review PR #1 / issues #2/#3/#4/#8/#9 and Draft PRs #5/#6/#7/#10, daily site, Actions logs/artifacts, optional live triggers via Mirror Drip / slash commands / Night Shift report, optional local verification with own `.env`, rules reviewers can verify).
+
 ### 2026-12-21 — Demo guide refreshed
 - Rewrote `DEMO_GUIDE.md` with current live assets/links, pre-demo checklist (fork settings, secrets, Pages, queue reserve, night-shift cron), detailed Mirror Drip Queue explanation + manual injection commands, updated under-3-minute demo pacing (daily site, inline videos, crash drill, morning report), artifact map, and troubleshooting (queued runs, apply conflicts, workflow-file restriction, OpenRouter fallbacks, Sonar NONE, Pages delay, label coordination).
 
