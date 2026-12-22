@@ -2,6 +2,26 @@
   "date": "/2026-12-2",
   "entries": [
     {
+      "id": "night-shift-2026-12-21",
+      "timestamp": "2026-12-21T23:59:59.000Z",
+      "kind": "night-shift",
+      "repo": "forkedroads/flask",
+      "number": null,
+      "title": "Night Shift — 2026-12-21",
+      "url": "https://github.com/forkedroads/flask",
+      "status": "completed",
+      "shiftId": "day-summary-2026-12-21",
+      "summary": "6 item(s) processed this shift; 3/2 fixes used; 1 refused/escalated.",
+      "report": "morning-report-2026-12-21.md",
+      "video": {
+        "assetName": "morning-briefing-2026-12-21.mp4",
+        "localName": "morning-briefing-2026-12-21.mp4",
+        "url": "https://github.com/forkedroads/flask/releases/download/video-previews/morning-briefing-2026-12-21.mp4",
+        "poster": "media/morning-briefing-2026-12-21.jpg"
+      },
+      "cost": "$0.00"
+    },
+    {
       "id": "issue-15",
       "timestamp": "2026-12-21T23:55:56.846Z",
       "kind": "issue-fix",
