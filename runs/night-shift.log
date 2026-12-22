@@ -128,3 +128,5 @@
 [2026-12-21T23:56:00.197Z] [INFO] [OMEGA] checkpoint superstep=8 completed=[input,scan,collect,triage,route,fix,verify,report,final] next=[]
 [2026-12-21T23:56:00.197Z] [INFO] [OMEGA] finished run=workflow_run_43d96f4b-b8d0-45f9-bf23-731bb73fea32
 [2026-12-21T23:56:00.197Z] [INFO] Omega Night Shift workflow finished successfully (issue #15).
+[2026-12-22T05:15:26.062Z] [INFO] Recorded activity 'night-shift-2026-12-21' for 2026-12-21 (synced to forkedroads/flask main).
+[2026-12-22T05:15:26.344Z] [INFO] Morning briefing for 2026-12-21 created: reports/morning-report-2026-12-21.md
